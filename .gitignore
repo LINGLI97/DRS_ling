@@ -1,6 +1,4 @@
 # # Build artifacts
-build/obj
-build/obj/*
 
 # # Output and logs
 # output/

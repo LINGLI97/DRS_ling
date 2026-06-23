@@ -1,0 +1,26 @@
+# # Build artifacts
+build/
+
+# # Output and logs
+# output/
+# out.txt
+
+# Data files (large graph datasets)
+# data/graphs/*/
+# !data/graphs/example/
+
+# Compiled test binary
+test_gurobi
+test_gurobi.cpp
+
+# Gurobi license and log files
+*.log
+gurobi.env
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

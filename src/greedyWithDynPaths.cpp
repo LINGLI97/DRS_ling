@@ -1,4 +1,5 @@
 #include "../include/greedyWithDynPaths.h"
+#include <unordered_map>
 
 
 struct GreedyDynPathsVars{
@@ -16,6 +17,10 @@ struct FloatInt{
     float sum_of_weights;
     int last_node;
 };
+
+// Sparse DP table: dp[layer][y][z][nbs]
+// Uses unordered_map for z so only connected (y,z) pairs consume memory.
+using SparseDP2 = std::vector<std::vector<std::unordered_map<int, std::map<int,FloatInt>>>>;
 
 GreedyDynPathsVars initializeGreedyDyn(const MPGraphInterface& mpGraph){
     GreedyDynPathsVars vars;
@@ -59,10 +64,6 @@ GreedyDynPathsVars initializeGreedyDyn(const MPGraphInterface& mpGraph){
             sort(vars.backwardEdges[layer][element].begin(),vars.backwardEdges[layer][element].end());
         }
     }
-
-    for(int layer=0; layer<vars.nr_layers; layer++)
-        vars.eltsPerLayer.push_back(mpGraph.getElementsInLayer(layer));
-
 
     vars.weights.resize(vars.nr_layers);
     for(int layer=0; layer<vars.nr_layers; layer++){
@@ -246,24 +247,22 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
 
 
 
-std::vector<std::vector<std::vector<std::map<int,FloatInt>>>>  calcDPTable2dir(const GreedyDynPathsVars& vars){
-// dp[lay][y][z][nbs] Gives the best sum of weight of a path going through y at layer lay and z at layer lay+1
-// where the number of neighbors upto and including layer lay through this path is exactly nbs.
-// The last_node in the FloatInt is the node of this path in the lay-1'th layer.
+SparseDP2 calcDPTable2dir(const GreedyDynPathsVars& vars){
+// dp[lay][y][z][nbs]: best weight of a path through y@layer and z@layer+1 with exactly nbs neighbors.
+// Sparse on z-axis: only connected (y,z) pairs are stored.
 
-    std::vector<std::vector<std::vector<std::map<int,FloatInt>>>> dp(vars.nr_layers-1);
+    SparseDP2 dp(vars.nr_layers-1);
 
-
-    dp[0].resize(vars.eltsPerLayer[0],std::vector<std::map<int,FloatInt>>(vars.eltsPerLayer[1]));
+    dp[0].resize(vars.eltsPerLayer[0]);
     for(int z=0; z<vars.eltsPerLayer[1]; z++){
-        int nr_nbs = vars.backwardEdgesNbs[1][z].size(); 
+        int nr_nbs = vars.backwardEdgesNbs[1][z].size();
         for(int y : vars.backwardEdges[1][z]){
             dp[0][y][z][nr_nbs] = {vars.weights[0][y]+vars.weights[1][z],-1};
         }
     }
 
     for(int layer = 1; layer<vars.nr_layers-1; layer++){
-        dp[layer].resize(vars.eltsPerLayer[layer],std::vector<std::map<int,FloatInt>>(vars.eltsPerLayer[layer+1]));
+        dp[layer].resize(vars.eltsPerLayer[layer]);
         for(int x=0; x<vars.eltsPerLayer[layer-1]; x++){
             std::set<int> elts_two_layers_further;
             for(int y : vars.forwardEdges[layer-1][x]){
@@ -273,14 +272,11 @@ std::vector<std::vector<std::vector<std::map<int,FloatInt>>>>  calcDPTable2dir(c
                 const std::vector<int>& nodes_from_left = vars.forwardEdges[layer-1][x];
                 const std::vector<int>& nodes_from_right = vars.backwardEdges[layer+1][z];
                 std::vector<int> shared_middle_elts;
-                int i=0;
-                int j=0;
-                //This works because we sorted the nbs in the adjacency lists
-                while(i<nodes_from_left.size()&&j<nodes_from_right.size()){
+                int i=0, j=0;
+                while(i<(int)nodes_from_left.size()&&j<(int)nodes_from_right.size()){
                     if(nodes_from_left[i]==nodes_from_right[j]){
                         shared_middle_elts.push_back(nodes_from_left[i]);
-                        i++;
-                        j++;
+                        i++; j++;
                     } else if(nodes_from_left[i]<nodes_from_right[j]){
                         i++;
                     } else {
@@ -288,27 +284,28 @@ std::vector<std::vector<std::vector<std::map<int,FloatInt>>>>  calcDPTable2dir(c
                     }
                 }
                 int nr_shared_nbs = 0;
-
-                std::set<int>::iterator nbs_from_left = vars.forwardEdgesNbs[layer-1][x].begin();
-                std::set<int>::iterator nbs_from_right = vars.backwardEdgesNbs[layer+1][z].begin();
+                auto nbs_from_left = vars.forwardEdgesNbs[layer-1][x].begin();
+                auto nbs_from_right = vars.backwardEdgesNbs[layer+1][z].begin();
                 while(nbs_from_left != vars.forwardEdgesNbs[layer-1][x].end() && nbs_from_right != vars.backwardEdgesNbs[layer+1][z].end()){
-                    if( *nbs_from_left == *nbs_from_right ){
-                        nr_shared_nbs += 1;
-                        nbs_from_left++;
-                        nbs_from_right++;
+                    if(*nbs_from_left == *nbs_from_right){
+                        nr_shared_nbs++;
+                        nbs_from_left++; nbs_from_right++;
                     } else if(*nbs_from_left<*nbs_from_right){
                         nbs_from_left++;
                     } else {
                         nbs_from_right++;
                     }
                 }
-                int extra_nbs = vars.forwardEdgesNbs[layer-1][x].size() + vars.backwardEdgesNbs[layer+1][z].size()-nr_shared_nbs;
+                int extra_nbs = (int)vars.forwardEdgesNbs[layer-1][x].size() + (int)vars.backwardEdgesNbs[layer+1][z].size() - nr_shared_nbs;
                 for(int y : shared_middle_elts){
-                    for(auto fi : dp[layer-1][x][y]){
-                        int new_total_nbs = fi.first+extra_nbs;
-                        float new_weight = fi.second.sum_of_weights+vars.weights[layer+1][z];
-                        if(dp[layer][y][z].count(new_total_nbs)==0 || new_weight>dp[layer][y][z][new_total_nbs].sum_of_weights){
-                            dp[layer][y][z][new_total_nbs] = {new_weight,x};
+                    auto it = dp[layer-1][x].find(y);
+                    if(it == dp[layer-1][x].end()) continue;
+                    for(auto& fi : it->second){
+                        int new_total_nbs = fi.first + extra_nbs;
+                        float new_weight = fi.second.sum_of_weights + vars.weights[layer+1][z];
+                        auto& entry = dp[layer][y][z];
+                        if(entry.count(new_total_nbs)==0 || new_weight > entry[new_total_nbs].sum_of_weights){
+                            entry[new_total_nbs] = {new_weight, x};
                         }
                     }
                 }
@@ -317,10 +314,9 @@ std::vector<std::vector<std::vector<std::map<int,FloatInt>>>>  calcDPTable2dir(c
     }
 
     return dp;
+}
 
-} 
-
-PickedSet next_path2dir(const std::vector<std::vector<std::vector<std::map<int,FloatInt>>>>& dp, GreedyDynPathsVars& vars, float original_sum_of_weights, int original_nr_nbs){
+PickedSet next_path2dir(const SparseDP2& dp, GreedyDynPathsVars& vars, float original_sum_of_weights, int original_nr_nbs){
     PickedSet picked;
 
     float highest_path_value = 0;
@@ -331,8 +327,10 @@ PickedSet next_path2dir(const std::vector<std::vector<std::vector<std::map<int,F
 
     for(int y = 0; y<vars.eltsPerLayer[vars.nr_layers-2]; y++){
         for(int z: vars.forwardEdges[vars.nr_layers-2][y]){
-            for(auto fi : dp[vars.nr_layers-2][y][z]){
-                int nr_nbs = fi.first + vars.forwardEdgesNbs[vars.nr_layers-2][y].size();
+            auto zit = dp[vars.nr_layers-2][y].find(z);
+            if(zit == dp[vars.nr_layers-2][y].end()) continue;
+            for(auto& fi : zit->second){
+                int nr_nbs = fi.first + (int)vars.forwardEdgesNbs[vars.nr_layers-2][y].size();
                 float sum_of_weights = fi.second.sum_of_weights;
                 if(sum_of_weights/nr_nbs > highest_path_value){
                     best_x = fi.second.last_node;
@@ -373,7 +371,7 @@ PickedSet next_path2dir(const std::vector<std::vector<std::vector<std::map<int,F
             }
         }
 
-        int new_elt = dp[layer][current_x][current_y].at(remaining_nbs).last_node;
+        int new_elt = dp[layer][current_x].at(current_y).at(remaining_nbs).last_node;
         sequence.push_back(new_elt);
         current_z = current_y;
         current_y = current_x;
@@ -440,7 +438,7 @@ GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool d
 
 
     while(true){
-        std::vector<std::vector<std::vector<std::map<int,FloatInt>>>> dp = calcDPTable2dir(vars);
+        auto dp = calcDPTable2dir(vars);
 
         PickedSet picked = next_path2dir(dp, vars, sum_of_weights_total, nr_nbs_total);
         if(picked.nodes.size()==0){

@@ -1,14 +1,15 @@
 # Compiler
 CXX = g++
 # Compiler flags
-CXXFLAGS = -std=c++14 -g -pthread -m64 -fopenmp -fomit-frame-pointer -funroll-loops -msse3 -O3
+CXXFLAGS = -std=c++17 -g -pthread -m64 -fopenmp -fomit-frame-pointer -funroll-loops -msse3 -O3
 # Include directory for Gurobi header files
 
-INCLUDES = -I/home/ling/opt/gurobi912/linux64/include
+GUROBI_DIR = /software/spackages_v0_21_prod/apps/linux-ubuntu22.04-zen2/gcc-13.2.0/gurobi-9.5.2-ed63g4pd2q5zfulyuexvruwzmzinkk3q/linux64
+INCLUDES = -I$(GUROBI_DIR)/include
 # Library directory for Gurobi libraries
-LIBDIR = -L/home/ling/opt/gurobi912/linux64/lib
+LIBDIR = -L/scratch/prj/proj_loukides/ling/DRS_ling/build/gurobi_cpp_lib -L$(GUROBI_DIR)/lib
 # Libraries to link against
-LIBS = -lgurobi_c++ -lgurobi91 -lsfml-graphics -lsfml-window -lsfml-system -lX11
+LIBS = -lgurobi_c++ -lgurobi95
 
 
 # Common Source files

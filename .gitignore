@@ -1,6 +1,15 @@
-# # Build artifacts
+# Build artifacts
+build/bin/*.exe
+build/obj/*.o
+build/obj/*.d
+build/gurobi_cpp_lib/
 
-# # Output and logs
+# Datasets, jobs, results (large files)
+datasets/
+jobs/
+results/
+
+# Output and logs
 # output/
 # out.txt
 

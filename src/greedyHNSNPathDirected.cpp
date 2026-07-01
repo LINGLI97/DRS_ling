@@ -1,4 +1,5 @@
 #include "../include/greedyHNSNPathDirected.h"
+#include <stack>
 
 
 MPGraphAsGreedyGraph mpGraphToGreedyGraph(const MPGraphInterface* mpGraphPointer, bool forwardNeighborConstraints){
@@ -63,21 +64,31 @@ MPGraphAsGreedyGraph mpGraphToGreedyGraph(const MPGraphInterface* mpGraphPointer
 }
 
 
-void forwardsDfs(int current_node, std::vector<bool>& alreadyReached, const GreedyGraph& graph){
-    for(int x : graph.forward_arcs[current_node]){
-        if(!alreadyReached[x]){
-            alreadyReached[x] = true;
-            forwardsDfs(x, alreadyReached, graph);
+void forwardsDfs(int start_node, std::vector<bool>& alreadyReached, const GreedyGraph& graph){
+    std::stack<int> stk;
+    stk.push(start_node);
+    while(!stk.empty()){
+        int current_node = stk.top(); stk.pop();
+        for(int x : graph.forward_arcs[current_node]){
+            if(!alreadyReached[x]){
+                alreadyReached[x] = true;
+                stk.push(x);
+            }
         }
     }
 }
 
 
-void backwardsDFS(int current_node, std::vector<bool>& alreadyReached, const GreedyGraph& graph){
-    for(int x : graph.backward_arcs[current_node]){
-        if(!alreadyReached[x]){
-            alreadyReached[x] = true;
-            backwardsDFS(x, alreadyReached, graph);
+void backwardsDFS(int start_node, std::vector<bool>& alreadyReached, const GreedyGraph& graph){
+    std::stack<int> stk;
+    stk.push(start_node);
+    while(!stk.empty()){
+        int current_node = stk.top(); stk.pop();
+        for(int x : graph.backward_arcs[current_node]){
+            if(!alreadyReached[x]){
+                alreadyReached[x] = true;
+                stk.push(x);
+            }
         }
     }
 }
@@ -108,25 +119,29 @@ std::list<Vertex> find_unreachables(const GreedyGraph& graph){
 }
 
 
-void implicationDFSIteration(Vertex current_node, std::vector<int>& forward_vis_count,
+void implicationDFSIteration(Vertex start_node, std::vector<int>& forward_vis_count,
  std::vector<int>& backward_vis_count, const GreedyGraph& graph, const GreedyAlgorithmVariables& vars,
  const std::set<Vertex>& original_nodes, std::set<Vertex>& discovered_nodes){
-    for(Vertex x : graph.forward_arcs[current_node]){
-        if(original_nodes.count(x)+discovered_nodes.count(x)==0){
-            forward_vis_count[x] += 1;
-            if(forward_vis_count[x]==graph.backward_arcs[x].size()){
-                discovered_nodes.insert(x); 
-                implicationDFSIteration(x, forward_vis_count, backward_vis_count, graph, vars, original_nodes, discovered_nodes);
+    std::stack<Vertex> stk;
+    stk.push(start_node);
+    while(!stk.empty()){
+        Vertex current_node = stk.top(); stk.pop();
+        for(Vertex x : graph.forward_arcs[current_node]){
+            if(original_nodes.count(x)+discovered_nodes.count(x)==0){
+                forward_vis_count[x] += 1;
+                if(forward_vis_count[x]==graph.backward_arcs[x].size()){
+                    discovered_nodes.insert(x);
+                    stk.push(x);
+                }
             }
         }
-    }
-
-    for(Vertex x : graph.backward_arcs[current_node]){
-        if(original_nodes.count(x)+discovered_nodes.count(x)==0){
-            backward_vis_count[x] += 1;
-            if(backward_vis_count[x]==graph.forward_arcs[x].size()){
-                discovered_nodes.insert(x); 
-                implicationDFSIteration(x, forward_vis_count, backward_vis_count, graph, vars, original_nodes, discovered_nodes);
+        for(Vertex x : graph.backward_arcs[current_node]){
+            if(original_nodes.count(x)+discovered_nodes.count(x)==0){
+                backward_vis_count[x] += 1;
+                if(backward_vis_count[x]==graph.forward_arcs[x].size()){
+                    discovered_nodes.insert(x);
+                    stk.push(x);
+                }
             }
         }
     }

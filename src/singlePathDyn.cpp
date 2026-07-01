@@ -1,4 +1,5 @@
 #include "../include/singlePathDyn.h"
+#include <unordered_map>
 
 struct InterValue{
     float sum_of_weights;
@@ -64,10 +65,11 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
 // where the number of neighbors upto and including layer lay through this path is exactly nbs.
 // The last_node in the FloatInt is the node of this path in the lay-1'th layer.
 
-    std::vector<std::vector<std::vector<std::map<int,FloatInt>>>> dp;
+    using SparseDPRow = std::unordered_map<int, std::map<int,FloatInt>>;
+    std::vector<std::vector<SparseDPRow>> dp;
     dp.resize(nr_layers - 1);
     for(int layer=0; layer<nr_layers-1; layer++){
-        dp[layer].resize(eltsPerLayer[layer],std::vector<std::map<int,FloatInt>>(eltsPerLayer[layer+1]));
+        dp[layer].resize(eltsPerLayer[layer]);
     }
 
     for(int z=0; z<eltsPerLayer[1]; z++){
@@ -103,7 +105,9 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
                 }
                 int extra_nbs = nbs_from_left.size()+nbs_from_right.size()-shared_middle_elts.size();
                 for(int y : shared_middle_elts){
-                    for(auto fi : dp[layer-1][x][y]){
+                    auto yit = dp[layer-1][x].find(y);
+                    if(yit == dp[layer-1][x].end()) continue;
+                    for(auto fi : yit->second){
                         int new_total_nbs = fi.first+extra_nbs;
                         float new_weight = fi.second.sum_of_weights+weights[layer+1][z];
                         if(dp[layer][y][z].count(new_total_nbs)==0 || new_weight>dp[layer][y][z][new_total_nbs].sum_of_weights){
@@ -122,7 +126,9 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
     int remaining_nbs;
     for(int y = 0; y<eltsPerLayer[nr_layers-2]; y++){
         for(int z: forwardEdges[nr_layers-2][y]){
-            for(auto fi : dp[nr_layers-2][y][z]){
+            auto zit = dp[nr_layers-2][y].find(z);
+            if(zit == dp[nr_layers-2][y].end()) continue;
+            for(auto fi : zit->second){
                 int nr_nbs = fi.first + forwardEdges[nr_layers-2][y].size();
                 float sum_of_weights = fi.second.sum_of_weights;
                 if(sum_of_weights/nr_nbs > highest_path_value){
@@ -163,7 +169,7 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
                 j++;
             }
         }
-        int new_elt = dp[layer][current_x][current_y][remaining_nbs].last_node;
+        int new_elt = dp[layer][current_x].at(current_y).at(remaining_nbs).last_node;
         sequence.push_back(new_elt);
         current_z = current_y;
         current_y = current_x;

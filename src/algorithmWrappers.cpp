@@ -3,8 +3,7 @@
 
 namespace Algorithms{
 
-    const double MAX_TIMEOUT = 40;
-    //24 hours
+    const double MAX_TIMEOUT = 600;
 
     bool checkSolution(const Solution& sol, const MultipartiteSetGraph& mpgraph, bool twoDir){
         bool properSolution = true;
@@ -40,8 +39,8 @@ namespace Algorithms{
 
                 if(node.layer>nb.layer || twoDir){
                 neighbor_set.insert(nb);
-                } 
-            } 
+                }
+            }
             it->next();
         }
         for(auto vi:sol.pickedNodes){
@@ -68,7 +67,7 @@ namespace Algorithms{
             properSolution = false;
         }
         if(properSolution){
-            std::cout << "The node and neighbor set appear to be correct. The given value is: " << sol.objectiveValue << std::endl;; 
+            std::cout << "The node and neighbor set appear to be correct. The given value is: " << sol.objectiveValue << std::endl;;
         }
         return properSolution;
     }
@@ -108,10 +107,34 @@ namespace Algorithms{
     }
 
     Solution greedyPeelingUni(const MultipartiteSetGraph& graph){
-        return coneInitializedGreedyPeelingPDRS(graph);
+
+        MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, false);
+        std::vector<float> acc_neigbor_values;
+        GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
+        std::set<VertexIndex> nodes;
+        std::set<VertexIndex> neighbors;
+        for(auto v:sol.nodes){
+            nodes.insert(G.intToVertexIndex[v]);
+        }
+        for(auto v:sol.nbs){
+            neighbors.insert(G.intToVertexIndex[v]);
+        }
+
+        return {sol.value,nodes,neighbors,true};
     }
     Solution greedyPeelingBi(const MultipartiteSetGraph& graph){
-        return coneInitializedGreedyPeelingNDRS(graph);
+        MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, true);
+        std::vector<float> acc_neigbor_values;
+        GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
+        std::set<VertexIndex> nodes;
+        std::set<VertexIndex> neighbors;
+        for(auto v:sol.nodes){
+            nodes.insert(G.intToVertexIndex[v]);
+        }
+        for(auto v:sol.nbs){
+            neighbors.insert(G.intToVertexIndex[v]);
+        }
+        return {sol.value,nodes,neighbors,true};
     }
 
 
@@ -130,16 +153,33 @@ namespace Algorithms{
                 for(auto nb : G.greedyGraph.node_to_nbs[v]){
                     pickedNeighbors.insert(G.intToVertexIndex[nb]);
                 }
-            } 
+            }
         }
         if(pickedNeighbors.size()==0){
             return {0,pickedNodes,pickedNeighbors, true};
- 
+
         }
 
         return {objectiveNum/pickedNeighbors.size(),pickedNodes,pickedNeighbors, true};
     }
 
+
+    Solution dynSinglePathUniParallel(const MultipartiteSetGraph& graph){
+        SinglePathDynSol sol = singlePathDyn1DirNbsParallel(graph);
+        return {sol.max_value, sol.picked_nodes, sol.picked_neighbors, true};
+    }
+    Solution dynSinglePathBiParallel(const MultipartiteSetGraph& graph){
+        SinglePathDynSol sol = singlePathDynNbsParallel(graph);
+        return {sol.max_value, sol.picked_nodes, sol.picked_neighbors, true};
+    }
+    Solution greedySinglePathsUniParallel(const MultipartiteSetGraph& graph){
+        GreedyWithDynPathsSol sol = greedyDynPaths1dirParallel(graph, false);
+        return {sol.value, sol.picked_nodes, sol.picked_nbs, true};
+    }
+    Solution greedySinglePathsBiParallel(const MultipartiteSetGraph& graph){
+        GreedyWithDynPathsSol sol = greedyDynPaths2dirParallel(graph, false);
+        return {sol.value, sol.picked_nodes, sol.picked_nbs, true};
+    }
 
     Solution baseLinePickEverythingUni(const MultipartiteSetGraph& graph){
         MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, false);
@@ -177,18 +217,12 @@ namespace Algorithms{
             }
         }
 
-//        std::cout<<"here 1"<<std::endl;
         for(int i=0; i<nrEdges; i++){
             int layer, elt1, elt2;
-
-            if(!(inFile >> layer >>  elt1 >>  elt2)){
-//                std::cout<<layer<<" "<<elt1<<" "<<elt2<<std::endl;
+            if(!(inFile >> layer >>  elt1 >>  elt2))
                 return false;
-            }
             graph.edges.insert({{layer,elt1},{layer+1,elt2}});
         }
-//        std::cout<<"here2"<<std::endl;
-
         inFile.close();
         return true;
     }
@@ -200,15 +234,15 @@ namespace Algorithms{
         parser.add<std::string>("inputFilePath", 'i', "the path to the input file", true);
         parser.add<std::string>("outputFilePath", 'o', "the path to the output file", true);
         parser.parse_check(argc, argv);
-        
-        
+
+
         std::string inputFileName = parser.get<std::string>("inputFilePath");
         std::ifstream inFile(inputFileName);
         if(!inFile){
             std::cout << "Failed to open file: " << inputFileName << std::endl;
             return;
         }
-        
+
         std::string outputFileName = parser.get<std::string>("outputFilePath");
         std::ofstream outFile(outputFileName);
         if(!outFile){
@@ -222,9 +256,9 @@ namespace Algorithms{
             return;
         }
 
-        auto start = std::chrono::high_resolution_clock::now();  
+        auto start = std::chrono::high_resolution_clock::now();
         Solution sol = algorithmImplementation(graph);
-        auto end = std::chrono::high_resolution_clock::now();  
+        auto end = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = end - start;
 
         outFile << "ObjectiveValue: " << sol.objectiveValue << "\nTimeElapsed: " << elapsed.count() << "\nCompletedBeforeMaxTime: " << sol.solvedToCompletion;
@@ -232,7 +266,7 @@ namespace Algorithms{
 
         for(auto it = sol.pickedNodes.begin(); it != sol.pickedNodes.end(); it++){
             outFile << "\n" << it->layer << " " << it->element;
-        }        
+        }
         outFile.close();
 
     }

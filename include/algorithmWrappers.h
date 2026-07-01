@@ -4,7 +4,9 @@
 
 #include "greedyHNSNPathDirected.h"
 #include "greedyWithDynPaths.h"
+#include "greedyWithDynPathsParallel.h"
 #include "singlePathDyn.h"
+#include "singlePathDynParallel.h"
 #include "mpGraphInterface.h"
 #include "altGurobi.h"
 #include "cmdline.h"
@@ -61,6 +63,12 @@ namespace Algorithms{
     Solution baseLinePickEverythingUni(const MultipartiteSetGraph& graph);
     // 'Pick Everything': heuristic baseline algorithm implementation that selects the maximum reachable subgraph for the NDRS problem
     Solution baseLinePickEverythingBi(const MultipartiteSetGraph& graph);
+
+    // Parallel versions of dynSinglePath and greedySinglePaths
+    Solution dynSinglePathUniParallel(const MultipartiteSetGraph& graph);
+    Solution dynSinglePathBiParallel(const MultipartiteSetGraph& graph);
+    Solution greedySinglePathsUniParallel(const MultipartiteSetGraph& graph);
+    Solution greedySinglePathsBiParallel(const MultipartiteSetGraph& graph);
 
     void functionForExecutables(const std::function<Algorithms::Solution(const MultipartiteSetGraph& graph)>& algorithm, int argc, char* argv[] );
 

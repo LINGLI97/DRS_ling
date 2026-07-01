@@ -1,8 +1,5 @@
 # Build artifacts
-build/bin/*.exe
-build/obj/*.o
-build/obj/*.d
-build/gurobi_cpp_lib/
+build/
 
 # Datasets, jobs, results (large files)
 datasets/

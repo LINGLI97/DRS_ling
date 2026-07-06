@@ -7,8 +7,6 @@ mkdir -p "$OUT"
 
 ./build/bin/altGurobiNDRS.exe             -i $INPUT -o $OUT/altGurobiNDRS.txt
 ./build/bin/altGurobiPDRS.exe             -i $INPUT -o $OUT/altGurobiPDRS.txt
-./build/bin/baseLinePickEverythingNDRS.exe -i $INPUT -o $OUT/baseLinePickEverythingNDRS.txt
-./build/bin/baseLinePickEverythingPDRS.exe -i $INPUT -o $OUT/baseLinePickEverythingPDRS.txt
 ./build/bin/dynSinglePathNDRS.exe         -i $INPUT -o $OUT/dynSinglePathNDRS.txt
 ./build/bin/dynSinglePathPDRS.exe         -i $INPUT -o $OUT/dynSinglePathPDRS.txt
 ./build/bin/greedyPeelingNDRS.exe         -i $INPUT -o $OUT/greedyPeelingNDRS.txt

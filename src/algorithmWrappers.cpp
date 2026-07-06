@@ -128,32 +128,6 @@ namespace Algorithms{
     }
 
 
-    Solution solutionPickEverything(const MPGraphAsGreedyGraph& G){
-        std::list<Vertex> unreachableList = find_unreachables(G.greedyGraph);
-        std::set<Vertex> unreachables(unreachableList.begin(),unreachableList.end());
-
-        std::set<VertexIndex> pickedNodes;
-        std::set<VertexIndex> pickedNeighbors;
-        float objectiveNum = 0;
-
-        for(Vertex v=0; v<G.greedyGraph.nr_nodes; v++){
-            if(unreachables.count(v)==0){
-                objectiveNum += G.greedyGraph.node_values[v];
-                pickedNodes.insert(G.intToVertexIndex[v]);
-                for(auto nb : G.greedyGraph.node_to_nbs[v]){
-                    pickedNeighbors.insert(G.intToVertexIndex[nb]);
-                }
-            }
-        }
-        if(pickedNeighbors.size()==0){
-            return {0,pickedNodes,pickedNeighbors, true};
-
-        }
-
-        return {objectiveNum/pickedNeighbors.size(),pickedNodes,pickedNeighbors, true};
-    }
-
-
     Solution dynSinglePathUniParallel(const MultipartiteSetGraph& graph){
         SinglePathDynSol sol = singlePathDyn1DirNbsParallel(graph);
         return {sol.max_value, sol.picked_nodes, sol.picked_neighbors, true};
@@ -170,17 +144,6 @@ namespace Algorithms{
         GreedyWithDynPathsSol sol = greedyDynPaths2dirParallel(graph, false);
         return {sol.value, sol.picked_nodes, sol.picked_nbs, true};
     }
-
-    Solution baseLinePickEverythingUni(const MultipartiteSetGraph& graph){
-        MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, false);
-        return solutionPickEverything(G);
-    }
-
-    Solution baseLinePickEverythingBi(const MultipartiteSetGraph& graph){
-        MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, true);
-        return solutionPickEverything(G);
-    }
-
 
     bool readFileWithCheck(std::ifstream& inFile, MultipartiteSetGraph& graph){
 

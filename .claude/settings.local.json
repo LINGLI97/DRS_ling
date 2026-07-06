@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "Bash(latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)",
+      "Bash(grep \"\\\\.sh$\")",
+      "Bash(python3 -c \"import matplotlib, numpy; print\\('matplotlib', matplotlib.__version__, '| numpy', numpy.__version__\\)\")",
+      "Bash(conda env *)",
+      "Bash(python3 -c \"import sys; print\\(sys.executable\\)\")",
+      "Bash(python3 -m pip --version)"
+    ]
+  }
+}

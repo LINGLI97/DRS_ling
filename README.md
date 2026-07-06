@@ -41,8 +41,6 @@ All executables share the same interface:
 | `dynSinglePathNDRS.exe` | Dynamic Single Path | NDRS |
 | `altGurobiPDRS.exe` | Gurobi ILP | PDRS |
 | `altGurobiNDRS.exe` | Gurobi ILP | NDRS |
-| `baseLinePickEverythingPDRS.exe` | Baseline (pick all) | PDRS |
-| `baseLinePickEverythingNDRS.exe` | Baseline (pick all) | NDRS |
 
 **Example:**
 

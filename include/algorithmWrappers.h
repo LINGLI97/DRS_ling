@@ -59,11 +59,6 @@ namespace Algorithms{
     // 'Cone-Initialized Greedy Peeling': node-shadow peeling with cone selection for NDRS.
     Solution coneInitializedGreedyPeelingNDRS(const MultipartiteSetGraph& graph);
 
-    // 'Pick Everything': heuristic baseline algorithm implementation that selects the maximum reachable subgraph for the PDRS problem
-    Solution baseLinePickEverythingUni(const MultipartiteSetGraph& graph);
-    // 'Pick Everything': heuristic baseline algorithm implementation that selects the maximum reachable subgraph for the NDRS problem
-    Solution baseLinePickEverythingBi(const MultipartiteSetGraph& graph);
-
     // Parallel versions of dynSinglePath and greedySinglePaths
     Solution dynSinglePathUniParallel(const MultipartiteSetGraph& graph);
     Solution dynSinglePathBiParallel(const MultipartiteSetGraph& graph);

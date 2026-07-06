@@ -1,6 +1,10 @@
 # Build artifacts
 build/
 
+# Overleaf and local test scratch (not to be pushed)
+overleaf/
+test/
+
 # Datasets, jobs, results (large files)
 datasets/
 jobs/

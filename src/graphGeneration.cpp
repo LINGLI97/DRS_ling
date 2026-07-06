@@ -80,13 +80,14 @@ MultipartiteSetGraph generateGraph(int nrNodes, int nrLayers, int minLayerSize, 
    std::vector<Edge> edgeVector = generateEdges(partition, nrEdges,gen);
    MultipartiteSetGraph graph;
    graph.layers = nrLayers;
+   graph.elementsPerLayer = partition;
+   graph.values.resize(partition.size());
    for(int i=0; i<partition.size(); i++){
-      graph.elementsPerLayer[i] = partition[i];
+      graph.values[i].resize(partition[i]);
       for(int x=0; x<partition[i]; x++){
-         graph.values[{i,x}] = weightFunction(gen);
+         graph.values[i][x] = weightFunction(gen);
       }
    }
-   graph.values = genWeights(partition, weightFunction, gen); // Is this superfluous?
    graph.edges.insert(edgeVector.begin(),edgeVector.end());
 
    return graph;
@@ -101,13 +102,15 @@ MultipartiteSetGraph generateGraphDoubleFixedEdges(int nrNodes, int nrLayers, fl
    std::vector<Edge> edgeVector = generateEdges(partition, nrEdges,gen);
    MultipartiteSetGraph graph;
    graph.layers = nrLayers;
+   graph.elementsPerLayer = partition;
+   graph.values.resize(partition.size());
    for(int i=0; i<partition.size(); i++){
-      graph.elementsPerLayer[i] = partition[i];
+      graph.values[i].resize(partition[i]);
       for(int x=0; x<partition[i]; x++){
          if (x <= partition[i]*oddsSet1){
-            graph.values[{i,x}] = weightFunction1(gen);
+            graph.values[i][x] = weightFunction1(gen);
          } else {
-            graph.values[{i,x}] = weightFunction2(gen);
+            graph.values[i][x] = weightFunction2(gen);
          }
       }
    }
@@ -123,13 +126,14 @@ MultipartiteSetGraph generateGraphEdgeRatio(int nrNodes, int nrLayers, int minLa
    
    MultipartiteSetGraph graph;
    graph.layers = nrLayers;
+   graph.elementsPerLayer = partition;
+   graph.values.resize(partition.size());
    for(int i=0; i<partition.size(); i++){
-      graph.elementsPerLayer[i] = partition[i];
+      graph.values[i].resize(partition[i]);
       for(int x=0; x<partition[i]; x++){
-         graph.values[{i,x}] = weightFunction(gen);
+         graph.values[i][x] = weightFunction(gen);
       }
    }
-   graph.values = genWeights(partition, weightFunction, gen);
    graph.edges.insert(edgeVector.begin(),edgeVector.end());
 
    return graph;
@@ -143,8 +147,10 @@ MultipartiteSetGraph generateDoubleGraph(int nrNodes, int nrLayers, float minLay
 
    MultipartiteSetGraph graph;
    graph.layers = nrLayers;
+   graph.elementsPerLayer = partition;
+   graph.values.resize(partition.size());
    std::set<VertexIndex> vertexSet1;
-   
+
    std::bernoulli_distribution coinSet1(oddsSet1);
 
    std::bernoulli_distribution coinEdgeBoth1(edgeRatio1);
@@ -152,15 +158,15 @@ MultipartiteSetGraph generateDoubleGraph(int nrNodes, int nrLayers, float minLay
    std::bernoulli_distribution coinEdgeDiff(edgeRatioCross);
 
    for(int i=0; i<partition.size(); i++){
-      graph.elementsPerLayer[i] = partition[i];
+      graph.values[i].resize(partition[i]);
       for(int x=0; x<partition[i]; x++){
          // bool inSet1 = coinSet1(gen);
          // if(inSet1){
          if(((float)x/partition[i])<=oddsSet1){
             vertexSet1.insert({i,x});
-            graph.values[{i,x}] = weightFunction1(gen);
+            graph.values[i][x] = weightFunction1(gen);
          } else {
-            graph.values[{i,x}] = weightFunction2(gen);
+            graph.values[i][x] = weightFunction2(gen);
          }
          if(i>0){
             for(int y=0; y<partition[i-1]; y++){
@@ -191,23 +197,24 @@ MultipartiteSetGraph generateDoubleGraphDegree(int nrNodes, int nrLayers, float 
 
    MultipartiteSetGraph graph;
    graph.layers = nrLayers;
+   graph.elementsPerLayer = partition;
+   graph.values.resize(partition.size());
    std::set<VertexIndex> vertexSet1;
-   
+
    std::bernoulli_distribution coinSet1(oddsSet1);
 
-
-   graph.elementsPerLayer[0] = partition[0];
+   graph.values[0].resize(partition[0]);
    for(int x=0; x<partition[0]; x++){
       if(((float)x/partition[0])<=oddsSet1){
          vertexSet1.insert({0,x});
-         graph.values[{0,x}] = weightFunction1(gen);
+         graph.values[0][x] = weightFunction1(gen);
       } else {
-         graph.values[{0,x}] = weightFunction2(gen);
+         graph.values[0][x] = weightFunction2(gen);
       }
    }
 
    for(int i=1; i<partition.size(); i++){
-      graph.elementsPerLayer[i] = partition[i];
+      graph.values[i].resize(partition[i]);
       int elts1 = partition[i]*oddsSet1;
       int elts2 = partition[i]-elts1;
       int elts1prev = partition[i-1]*oddsSet1;
@@ -222,9 +229,9 @@ MultipartiteSetGraph generateDoubleGraphDegree(int nrNodes, int nrLayers, float 
       for(int x=0; x<partition[i]; x++){
          if(((float)x/partition[i])<=oddsSet1){
             vertexSet1.insert({i,x});
-            graph.values[{i,x}] = weightFunction1(gen);
+            graph.values[i][x] = weightFunction1(gen);
          } else {
-            graph.values[{i,x}] = weightFunction2(gen);
+            graph.values[i][x] = weightFunction2(gen);
          }
          for(int y=0; y<partition[i-1]; y++){
             bool hasEdge;
@@ -294,20 +301,23 @@ MultipartiteSetGraph readGraph(std::string fileName){
    }
    int seed;
    inFile >> seed >> graph.layers;
+   graph.elementsPerLayer.resize(graph.layers);
    for(int i=0; i<graph.layers; i++){
       int eltsLayer;
       inFile >> eltsLayer;
       graph.elementsPerLayer[i] = eltsLayer;
    }
-   int nrEdges; 
+   int nrEdges;
    inFile >> nrEdges;
 
+   graph.values.resize(graph.layers);
    for(int i=0; i<graph.layers; i++){
       int eltsLayer = graph.elementsPerLayer[i];
+      graph.values[i].resize(eltsLayer);
       for(int j=0; j<eltsLayer; j++){
          float weight;
          inFile >> weight;
-         graph.values[{i,j}] = weight;
+         graph.values[i][j] = weight;
       }
    }
 

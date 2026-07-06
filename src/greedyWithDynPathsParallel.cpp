@@ -1,5 +1,6 @@
 #include "../include/greedyWithDynPathsParallel.h"
 #include <unordered_map>
+#include <unordered_set>
 #include <mutex>
 
 struct GreedyDynPathsVarsP{
@@ -87,13 +88,14 @@ static std::vector<std::vector<std::map<int,FloatIntP>>> calcDPTable1dirParallel
         for(int x=0; x<vars.eltsPerLayer[layer]; x++){
             int xLeftNbs = (int)vars.backwardEdgesNbs[layer][x].size();
             float xWeight = vars.weights[layer][x];
+            auto& xTable = dp[layer][x];
             for(int y : vars.backwardEdges[layer][x]){
-                for(auto mapResult : dp[layer-1][y]){
+                for(const auto& mapResult : dp[layer-1][y]){
                     int totalNeighbors = mapResult.first + xLeftNbs;
                     float sum_of_weights_candidate = mapResult.second.sum_of_weights + xWeight;
-                    if(dp[layer][x].count(totalNeighbors)==0 || dp[layer][x][totalNeighbors].sum_of_weights < sum_of_weights_candidate){
-                        dp[layer][x][totalNeighbors] = {sum_of_weights_candidate, y};
-                    }
+                    auto it = xTable.find(totalNeighbors);
+                    if(it == xTable.end() || it->second.sum_of_weights < sum_of_weights_candidate)
+                        xTable[totalNeighbors] = {sum_of_weights_candidate, y};
                 }
             }
         }
@@ -109,7 +111,7 @@ static PickedSet next_path_p(const std::vector<std::vector<std::map<int,FloatInt
     int best_nr_new_nbs = 1;
 
     for(int x=0; x<vars.eltsPerLayer[vars.nr_layers-1]; x++){
-        for(auto mapResult : dp[vars.nr_layers-1][x]){
+        for(const auto& mapResult : dp[vars.nr_layers-1][x]){
             float sum_of_weights_cand = mapResult.second.sum_of_weights;
             int nr_nbs_can = mapResult.first;
             if(!vars.last_layer_already_nb[x]) nr_nbs_can += 1;
@@ -184,6 +186,8 @@ GreedyWithDynPathsSol greedyDynPaths1dirParallel(const MPGraphInterface& mpGraph
             best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+        } else {
+            break;  // overall score didn't improve; no later path can recover it
         }
     }
     return best_solution;
@@ -210,7 +214,7 @@ static SparseDP2P calcDPTable2dirParallel(const GreedyDynPathsVarsP& vars){
         std::vector<std::mutex> y_mutexes(vars.eltsPerLayer[layer]);
         #pragma omp parallel for schedule(dynamic)
         for(int x=0; x<vars.eltsPerLayer[layer-1]; x++){
-            std::set<int> elts_two_layers_further;
+            std::unordered_set<int> elts_two_layers_further;
             for(int y : vars.forwardEdges[layer-1][x])
                 elts_two_layers_further.insert(vars.forwardEdges[layer][y].begin(), vars.forwardEdges[layer][y].end());
 
@@ -239,13 +243,13 @@ static SparseDP2P calcDPTable2dirParallel(const GreedyDynPathsVarsP& vars){
                     auto it = dp[layer-1][x].find(y);
                     if(it == dp[layer-1][x].end()) continue;
                     std::lock_guard<std::mutex> lock(y_mutexes[y]);
-                    for(auto& fi : it->second){
+                    auto& zTable = dp[layer][y][z];
+                    for(const auto& fi : it->second){
                         int new_total_nbs = fi.first + extra_nbs;
                         float new_weight = fi.second.sum_of_weights + vars.weights[layer+1][z];
-                        auto& entry = dp[layer][y][z];
-                        if(entry.count(new_total_nbs)==0 || new_weight > entry[new_total_nbs].sum_of_weights){
-                            entry[new_total_nbs] = {new_weight, x};
-                        }
+                        auto slot_it = zTable.find(new_total_nbs);
+                        if(slot_it == zTable.end() || slot_it->second.sum_of_weights < new_weight)
+                            zTable[new_total_nbs] = {new_weight, x};
                     }
                 }
             }
@@ -266,11 +270,13 @@ static PickedSet next_path2dir_p(const SparseDP2P& dp, GreedyDynPathsVarsP& vars
             for(auto& fi : zit->second){
                 int nr_nbs = fi.first + (int)vars.forwardEdgesNbs[vars.nr_layers-2][y].size();
                 float sum_of_weights = fi.second.sum_of_weights;
-                if(sum_of_weights/nr_nbs > highest_path_value){
+                if(sum_of_weights <= 0) continue;
+                float overall = (original_sum_of_weights + sum_of_weights) / (original_nr_nbs + nr_nbs);
+                if(overall > highest_path_value){
                     best_x = fi.second.last_node;
                     best_y = y;
                     best_z = z;
-                    highest_path_value = sum_of_weights/nr_nbs;
+                    highest_path_value = overall;
                     remaining_nbs = fi.first;
                 }
             }
@@ -350,6 +356,8 @@ GreedyWithDynPathsSol greedyDynPaths2dirParallel(const MPGraphInterface& mpGraph
             best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+        } else {
+            break;  // overall score didn't improve; no later path can recover it
         }
     }
     return best_solution;

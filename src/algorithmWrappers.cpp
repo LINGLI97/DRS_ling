@@ -3,7 +3,7 @@
 
 namespace Algorithms{
 
-    const double MAX_TIMEOUT = 600;
+    const double MAX_TIMEOUT = 86400;
 
     bool checkSolution(const Solution& sol, const MultipartiteSetGraph& mpgraph, bool twoDir){
         bool properSolution = true;
@@ -107,19 +107,13 @@ namespace Algorithms{
     }
 
     Solution greedyPeelingUni(const MultipartiteSetGraph& graph){
-
         MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, false);
         std::vector<float> acc_neigbor_values;
         GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
         std::set<VertexIndex> nodes;
         std::set<VertexIndex> neighbors;
-        for(auto v:sol.nodes){
-            nodes.insert(G.intToVertexIndex[v]);
-        }
-        for(auto v:sol.nbs){
-            neighbors.insert(G.intToVertexIndex[v]);
-        }
-
+        for(auto v:sol.nodes) nodes.insert(G.intToVertexIndex[v]);
+        for(auto v:sol.nbs)   neighbors.insert(G.intToVertexIndex[v]);
         return {sol.value,nodes,neighbors,true};
     }
     Solution greedyPeelingBi(const MultipartiteSetGraph& graph){
@@ -128,12 +122,8 @@ namespace Algorithms{
         GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
         std::set<VertexIndex> nodes;
         std::set<VertexIndex> neighbors;
-        for(auto v:sol.nodes){
-            nodes.insert(G.intToVertexIndex[v]);
-        }
-        for(auto v:sol.nbs){
-            neighbors.insert(G.intToVertexIndex[v]);
-        }
+        for(auto v:sol.nodes) nodes.insert(G.intToVertexIndex[v]);
+        for(auto v:sol.nbs)   neighbors.insert(G.intToVertexIndex[v]);
         return {sol.value,nodes,neighbors,true};
     }
 
@@ -198,6 +188,7 @@ namespace Algorithms{
         int seed;
         if(!(inFile >> seed >> graph.layers) )
             return false;
+        graph.elementsPerLayer.resize(graph.layers);
         for(int i=0; i<graph.layers; i++){
             int eltsLayer;
             if(!(inFile >> eltsLayer))
@@ -207,13 +198,15 @@ namespace Algorithms{
         int nrEdges;
         if(!(inFile >> nrEdges))
             return false;
+        graph.values.resize(graph.layers);
+        for(int i=0; i<graph.layers; i++)
+            graph.values[i].resize(graph.elementsPerLayer[i]);
         for(int i=0; i<graph.layers; i++){
-            int eltsLayer = graph.elementsPerLayer[i];
-            for(int j=0; j<eltsLayer; j++){
+            for(int j=0; j<graph.elementsPerLayer[i]; j++){
                 float weight;
                 if(!(inFile >> weight))
                     return false;
-                graph.values[{i,j}] = weight;
+                graph.values[i][j] = weight;
             }
         }
 

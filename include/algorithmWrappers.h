@@ -70,6 +70,14 @@ namespace Algorithms{
     Solution greedySinglePathsUniParallel(const MultipartiteSetGraph& graph);
     Solution greedySinglePathsBiParallel(const MultipartiteSetGraph& graph);
 
+    // Parallel CGP (cone selection + peelActiveSet inner loops parallelized)
+    Solution coneInitializedGreedyPeelingPDRSParallel(const MultipartiteSetGraph& graph);
+    Solution coneInitializedGreedyPeelingNDRSParallel(const MultipartiteSetGraph& graph);
+
+    // Parallel greedyPeeling (implicationDFS in init and update_nb_sets parallelized)
+    Solution greedyPeelingUniParallel(const MultipartiteSetGraph& graph);
+    Solution greedyPeelingBiParallel(const MultipartiteSetGraph& graph);
+
     void functionForExecutables(const std::function<Algorithms::Solution(const MultipartiteSetGraph& graph)>& algorithm, int argc, char* argv[] );
 
 }

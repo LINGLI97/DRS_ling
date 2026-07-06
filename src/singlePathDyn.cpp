@@ -1,5 +1,6 @@
 #include "../include/singlePathDyn.h"
 #include <unordered_map>
+#include <unordered_set>
 
 struct InterValue{
     float sum_of_weights;
@@ -81,13 +82,12 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
 
     for(int layer = 1; layer<nr_layers-1; layer++){
         for(int x=0; x<eltsPerLayer[layer-1]; x++){
-            std::set<int> elts_two_layers_further;
-            for(int y : forwardEdges[layer-1][x]){
+            std::unordered_set<int> elts_two_layers_further;
+            for(int y : forwardEdges[layer-1][x])
                 elts_two_layers_further.insert(forwardEdges[layer][y].begin(), forwardEdges[layer][y].end());
-            }
             for(int z : elts_two_layers_further){
-                std::vector<int>& nbs_from_left = forwardEdges[layer-1][x];
-                std::vector<int>& nbs_from_right = backwardEdges[layer+1][z];
+                const std::vector<int>& nbs_from_left = forwardEdges[layer-1][x];
+                const std::vector<int>& nbs_from_right = backwardEdges[layer+1][z];
                 std::vector<int> shared_middle_elts;
                 int i=0;
                 int j=0;
@@ -107,12 +107,13 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
                 for(int y : shared_middle_elts){
                     auto yit = dp[layer-1][x].find(y);
                     if(yit == dp[layer-1][x].end()) continue;
-                    for(auto fi : yit->second){
-                        int new_total_nbs = fi.first+extra_nbs;
-                        float new_weight = fi.second.sum_of_weights+weights[layer+1][z];
-                        if(dp[layer][y][z].count(new_total_nbs)==0 || new_weight>dp[layer][y][z][new_total_nbs].sum_of_weights){
-                            dp[layer][y][z][new_total_nbs] = {new_weight,x};
-                        }
+                    auto& zTable = dp[layer][y][z];
+                    for(const auto& fi : yit->second){
+                        int new_total_nbs = fi.first + extra_nbs;
+                        float new_weight = fi.second.sum_of_weights + weights[layer+1][z];
+                        auto entry_it = zTable.find(new_total_nbs);
+                        if(entry_it == zTable.end() || entry_it->second.sum_of_weights < new_weight)
+                            zTable[new_total_nbs] = {new_weight, x};
                     }
                 }
             }
@@ -128,7 +129,7 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
         for(int z: forwardEdges[nr_layers-2][y]){
             auto zit = dp[nr_layers-2][y].find(z);
             if(zit == dp[nr_layers-2][y].end()) continue;
-            for(auto fi : zit->second){
+            for(const auto& fi : zit->second){
                 int nr_nbs = fi.first + forwardEdges[nr_layers-2][y].size();
                 float sum_of_weights = fi.second.sum_of_weights;
                 if(sum_of_weights/nr_nbs > highest_path_value){
@@ -233,14 +234,15 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
         dp[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++){
             int xLeftNbs = backwardEdges[layer][x].size();
-            int xWeight = weights[layer][x];
+            float xWeight = weights[layer][x];
+            auto& xTable = dp[layer][x];
             for(int y : backwardEdges[layer][x]){
-                for(auto mapResult:dp[layer-1][y]){
-                    int totalNeighbors = mapResult.first+xLeftNbs;
-                    float sum_of_weights_candidate = mapResult.second.sum_of_weights+xWeight;
-                    if(dp[layer][x].count(totalNeighbors)==0||dp[layer][x][totalNeighbors].sum_of_weights < sum_of_weights_candidate){
-                        dp[layer][x][totalNeighbors] = {sum_of_weights_candidate,y};
-                    }
+                for(const auto& mapResult : dp[layer-1][y]){
+                    int totalNeighbors = mapResult.first + xLeftNbs;
+                    float sum_of_weights_candidate = mapResult.second.sum_of_weights + xWeight;
+                    auto it = xTable.find(totalNeighbors);
+                    if(it == xTable.end() || it->second.sum_of_weights < sum_of_weights_candidate)
+                        xTable[totalNeighbors] = {sum_of_weights_candidate, y};
                 }
             }
         }
@@ -251,7 +253,7 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
     int best_nr_nbs = 1;
 
     for(int x=0; x<eltsPerLayer[nr_layers-1]; x++){
-        for(auto mapResult:dp[nr_layers-1][x]){
+        for(const auto& mapResult : dp[nr_layers-1][x]){
             float sum_of_weights_cand = mapResult.second.sum_of_weights;
             int nr_nbs_can = mapResult.first;
             if(best_weight/best_nr_nbs < sum_of_weights_cand/nr_nbs_can){

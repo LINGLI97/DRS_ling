@@ -1,5 +1,6 @@
 #include "../include/greedyWithDynPaths.h"
 #include <unordered_map>
+#include <unordered_set>
 
 
 struct GreedyDynPathsVars{
@@ -94,14 +95,15 @@ std::vector<std::vector<std::map<int,FloatInt>>> calcDPTable1dir(const GreedyDyn
         dp[layer].resize(vars.eltsPerLayer[layer]);
         for(int x=0; x<vars.eltsPerLayer[layer]; x++){
             int xLeftNbs = vars.backwardEdgesNbs[layer][x].size();
-            int xWeight = vars.weights[layer][x];
+            float xWeight = vars.weights[layer][x];
+            auto& xTable = dp[layer][x];
             for(int y : vars.backwardEdges[layer][x]){
-                for(auto mapResult:dp[layer-1][y]){
-                    int totalNeighbors = mapResult.first+xLeftNbs;
-                    float sum_of_weights_candidate = mapResult.second.sum_of_weights+xWeight;
-                    if(dp[layer][x].count(totalNeighbors)==0||dp[layer][x][totalNeighbors].sum_of_weights < sum_of_weights_candidate){
-                        dp[layer][x][totalNeighbors] = {sum_of_weights_candidate,y};
-                    }
+                for(const auto& mapResult : dp[layer-1][y]){
+                    int totalNeighbors = mapResult.first + xLeftNbs;
+                    float sum_of_weights_candidate = mapResult.second.sum_of_weights + xWeight;
+                    auto it = xTable.find(totalNeighbors);
+                    if(it == xTable.end() || it->second.sum_of_weights < sum_of_weights_candidate)
+                        xTable[totalNeighbors] = {sum_of_weights_candidate, y};
                 }
             }
         }
@@ -190,8 +192,6 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
 
     GreedyDynPathsVars  vars = initializeGreedyDyn(mpGraph);
 
-    bool cont = true;
-
     float sum_of_weights_total = 0;
     int nr_nbs_total = 0;
     std::set<VertexIndex> picked_nodes_current;
@@ -200,21 +200,11 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
     GreedyWithDynPathsSol best_solution;
     best_solution.value = 0;
 
-    int iteration = 0;
-
-    if(display_iterations){
-//        displayGraph(picked_nodes_current, picked_nbs_current, mpGraph, "initialGraph");
-    }
-
-
-    while(cont){
+    while(true){
         std::vector<std::vector<std::map<int,FloatInt>>> dp = calcDPTable1dir(vars);
 
         PickedSet picked = next_path(dp, vars, sum_of_weights_total, nr_nbs_total);
-        if(picked.nodes.size()==0){
-            cont = false;
-            break;
-        }
+        if(picked.nodes.size()==0) break;
 
         for(auto vi : picked.nodes){
             sum_of_weights_total += vars.weights[vi.layer][vi.element];
@@ -224,24 +214,17 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
         update_graph(vars, picked);
 
         nr_nbs_total += picked.nbs.size();
-
         picked_nbs_current.insert(picked.nbs.begin(), picked.nbs.end());
 
-
-        if(nr_nbs_total !=0 && sum_of_weights_total/nr_nbs_total>best_solution.value){
-            best_solution.value = sum_of_weights_total/nr_nbs_total; 
+        if(nr_nbs_total != 0 && sum_of_weights_total/nr_nbs_total > best_solution.value){
+            best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+        } else {
+            break;
         }
-
-        if(display_iterations){
-//            displayGraph(picked_nodes_current, picked_nbs_current, mpGraph, "graphAtIteration" + std::to_string(iteration));
-        }
-
-        iteration++;
-         
     }
-    return best_solution; 
+    return best_solution;
 }
 
 
@@ -264,10 +247,9 @@ SparseDP2 calcDPTable2dir(const GreedyDynPathsVars& vars){
     for(int layer = 1; layer<vars.nr_layers-1; layer++){
         dp[layer].resize(vars.eltsPerLayer[layer]);
         for(int x=0; x<vars.eltsPerLayer[layer-1]; x++){
-            std::set<int> elts_two_layers_further;
-            for(int y : vars.forwardEdges[layer-1][x]){
+            std::unordered_set<int> elts_two_layers_further;
+            for(int y : vars.forwardEdges[layer-1][x])
                 elts_two_layers_further.insert(vars.forwardEdges[layer][y].begin(), vars.forwardEdges[layer][y].end());
-            }
             for(int z : elts_two_layers_further){
                 const std::vector<int>& nodes_from_left = vars.forwardEdges[layer-1][x];
                 const std::vector<int>& nodes_from_right = vars.backwardEdges[layer+1][z];
@@ -300,13 +282,13 @@ SparseDP2 calcDPTable2dir(const GreedyDynPathsVars& vars){
                 for(int y : shared_middle_elts){
                     auto it = dp[layer-1][x].find(y);
                     if(it == dp[layer-1][x].end()) continue;
-                    for(auto& fi : it->second){
+                    auto& zTable = dp[layer][y][z];
+                    for(const auto& fi : it->second){
                         int new_total_nbs = fi.first + extra_nbs;
                         float new_weight = fi.second.sum_of_weights + vars.weights[layer+1][z];
-                        auto& entry = dp[layer][y][z];
-                        if(entry.count(new_total_nbs)==0 || new_weight > entry[new_total_nbs].sum_of_weights){
-                            entry[new_total_nbs] = {new_weight, x};
-                        }
+                        auto slot_it = zTable.find(new_total_nbs);
+                        if(slot_it == zTable.end() || slot_it->second.sum_of_weights < new_weight)
+                            zTable[new_total_nbs] = {new_weight, x};
                     }
                 }
             }
@@ -332,11 +314,13 @@ PickedSet next_path2dir(const SparseDP2& dp, GreedyDynPathsVars& vars, float ori
             for(auto& fi : zit->second){
                 int nr_nbs = fi.first + (int)vars.forwardEdgesNbs[vars.nr_layers-2][y].size();
                 float sum_of_weights = fi.second.sum_of_weights;
-                if(sum_of_weights/nr_nbs > highest_path_value){
+                if(sum_of_weights <= 0) continue;
+                float overall = (original_sum_of_weights + sum_of_weights) / (original_nr_nbs + nr_nbs);
+                if(overall > highest_path_value){
                     best_x = fi.second.last_node;
                     best_y = y;
                     best_z = z;
-                    highest_path_value = sum_of_weights/nr_nbs;
+                    highest_path_value = overall;
                     remaining_nbs = fi.first;
                 }
             }
@@ -430,20 +414,11 @@ GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool d
     GreedyWithDynPathsSol best_solution;
     best_solution.value = 0;
 
-    int iteration = 0;
-
-    if(display_iterations){
-//        displayGraph(picked_nodes_current, picked_nbs_current, mpGraph, "graphAtIteration" + std::to_string(iteration));
-    }
-
-
     while(true){
         auto dp = calcDPTable2dir(vars);
 
         PickedSet picked = next_path2dir(dp, vars, sum_of_weights_total, nr_nbs_total);
-        if(picked.nodes.size()==0){
-            break;
-        }
+        if(picked.nodes.size()==0) break;
 
         for(auto vi : picked.nodes){
             sum_of_weights_total += vars.weights[vi.layer][vi.element];
@@ -453,27 +428,16 @@ GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool d
         update_graph2dir(vars, picked);
 
         nr_nbs_total += picked.nbs.size();
-        for( auto nb : picked.nbs){
-            if(picked_nbs_current.count(nb)){
-                std::cout << "The nb at " << nb << " is double added!\n";
-            }
-        }
         picked_nbs_current.insert(picked.nbs.begin(), picked.nbs.end());
 
-
-        if(nr_nbs_total !=0 && sum_of_weights_total/nr_nbs_total>best_solution.value){
-            best_solution.value = sum_of_weights_total/nr_nbs_total; 
+        if(nr_nbs_total != 0 && sum_of_weights_total/nr_nbs_total > best_solution.value){
+            best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+        } else {
+            break;
         }
-
-        if(display_iterations){
-//            displayGraph(picked_nodes_current, picked_nbs_current, mpGraph, "graphAtIteration" + std::to_string(iteration));
-        }
-
-        iteration++;
-         
     }
-    return best_solution; 
+    return best_solution;
 }
 

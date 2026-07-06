@@ -1,9 +1,9 @@
-#ifndef MP_SET_GRAPHS_H 
-#define MP_SET_GRAPHS_H 
+#ifndef MP_SET_GRAPHS_H
+#define MP_SET_GRAPHS_H
 
 #include <utility>
 #include <set>
-#include <map>
+#include <vector>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -24,20 +24,15 @@ private:
 // Class to stores the graph instances
 class MultipartiteSetGraph : public MPGraphInterface{
 public:
-    // Copy assignment operator
-    MultipartiteSetGraph& operator=(const MultipartiteSetGraph& other);
-
     int getLayers() const override;
     int getElementsInLayer(int layer) const override;
     float getValue(const VertexIndex& v) const override;
     std::unique_ptr<EdgeIterator> getEdgeIterator() const override {return std::make_unique<mpSetEdgeIterator>(mpSetEdgeIterator(edges));}
 
     int layers;
-    std::map<int,int> elementsPerLayer;
+    std::vector<int> elementsPerLayer;       // was map<int,int>
     std::set<Edge> edges;
-    std::map<VertexIndex,float> values;
-    
-    
+    std::vector<std::vector<float>> values;  // was map<VertexIndex,float>
 };
 
 void display_graph(const MultipartiteSetGraph& G);

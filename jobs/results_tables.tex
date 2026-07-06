@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\begin{table}[ht]
+  \centering
+  \caption{Objective values of NDRS algorithms across datasets. \textemdash{} indicates the algorithm did not complete within the time limit; \textit{no sol} indicates Gurobi found no feasible solution.}
+  \label{tab:ndrs_values}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Algorithm & CFD & Patents & Wikipedia & XBlock & DBLP \\
+    \midrule
+    altGurobi         & 0.6667 & \textit{no sol} & \textit{no sol} & \textit{no sol} & \textit{no sol} \\
+    baseLine          & 0.4101 & 0.6424          & 997.8           & 111.9               & 100.6       \\
+    CGP               & 0.6667 & 0.08963         & 26627.5         & $2.630\times10^{6}$ & \textemdash \\
+    dynSinglePath     & 0.6667 & 1.627           & 59848.2         & $2.630\times10^{6}$ & \textemdash \\
+    greedyPeeling     & 0.6667 & 0.08963         & 26627.5         & $2.630\times10^{6}$ & \textemdash \\
+    greedySinglePaths & 0.6667 & \textemdash     & \textemdash     & \textemdash         & \textemdash \\
+    SLP               & 0.6667 & \textemdash     & 11250.2         & 4952.2              & \textemdash \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Runtime (in seconds) of NDRS algorithms across datasets. \textemdash{} indicates the algorithm did not complete within the time limit.}
+  \label{tab:ndrs_time}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Algorithm & CFD & Patents & Wikipedia & XBlock & DBLP \\
+    \midrule
+    altGurobi         & 0.8869s    & 113.5610s   & 154.2090s   & 78.0609s    & 1182.2100s  \\
+    baseLine          & 0.0098s    & 18.1508s    & 52.3923s    & 10.4491s    & 792.1280s   \\
+    CGP               & 0.0118s    & 39.3866s    & 66.5420s    & 428.4010s   & \textemdash \\
+    dynSinglePath     & 0.0021s    & 5.7133s     & 22.5951s    & 374.2410s   & \textemdash \\
+    greedyPeeling     & 0.0115s    & 34.6924s    & 60.0766s    & 452.7870s   & \textemdash \\
+    greedySinglePaths & 0.8953s    & \textemdash & \textemdash & \textemdash & \textemdash \\
+    SLP               & 0.4829s    & \textemdash & 9263.1200s  & 4068.8800s  & \textemdash \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Objective values of PDRS algorithms across datasets. \textemdash{} indicates the algorithm did not complete within the time limit; \textit{no sol} indicates Gurobi found no feasible solution.}
+  \label{tab:pdrs_values}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Algorithm & CFD & Patents & Wikipedia & XBlock & DBLP \\
+    \midrule
+    altGurobi         & 0.6667 & \textit{no sol} & \textit{no sol}     & \textit{no sol}     & \textit{no sol} \\
+    baseLine          & 0.4101 & 1.767           & 3108.9              & 290.2               & 100.6           \\
+    CGP               & 0.6667 & 1.408           & 37727.9             & $2.630\times10^{6}$ & \textemdash     \\
+    dynSinglePath     & 0.6667 & 3.749           & $1.072\times10^{6}$ & $2.630\times10^{6}$ & 38387.4         \\
+    greedyPeeling     & 0.6667 & 1.408           & 37727.9             & $2.630\times10^{6}$ & \textemdash     \\
+    greedySinglePaths & 0.6667 & \textemdash     & \textemdash         & \textemdash         & \textemdash     \\
+    SLP               & 0.6667 & \textemdash     & 157503.0            & 18792.5             & \textemdash     \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{Runtime (in seconds) of PDRS algorithms across datasets. \textemdash{} indicates the algorithm did not complete within the time limit.}
+  \label{tab:pdrs_time}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Algorithm & CFD & Patents & Wikipedia & XBlock & DBLP \\
+    \midrule
+    altGurobi         & 40.1436s   & 79.2958s    & 121.7630s   & 73.1506s    & 795.1280s   \\
+    baseLine          & 0.0080s    & 10.8754s    & 22.6351s    & 6.4734s     & 413.7510s   \\
+    CGP               & 0.0106s    & 33.1553s    & 45.4072s    & 431.1960s   & \textemdash \\
+    dynSinglePath     & 0.0026s    & 1.7493s     & 3.4207s     & 0.9520s     & 31.1137s    \\
+    greedyPeeling     & 0.0107s    & 29.5100s    & 50.7116s    & 429.3110s   & \textemdash \\
+    greedySinglePaths & 0.3623s    & \textemdash & \textemdash & \textemdash & \textemdash \\
+    SLP               & 0.4896s    & \textemdash & 12859.0000s & 4075.5700s  & \textemdash \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

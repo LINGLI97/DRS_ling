@@ -1,0 +1,2 @@
+/var/lib/slurm/slurmd/job35142847/slurm_script: line 13: 1918988 Killed                  /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/dynSinglePathNDRS.exe -i /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/processed/dblp_4layer_topic_knb_drs_local.txt -o /scratch/prj/proj_loukides/ling/DRS_ling/results/dblp/dynSinglePathNDRS.txt
+[2026-06-26T14:11:55.793] error: Detected 1 oom_kill event in StepId=35142847.batch. Some of the step tasks have been OOM Killed.

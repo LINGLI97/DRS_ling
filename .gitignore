@@ -5,10 +5,8 @@ build/
 overleaf/
 test/
 
-# Datasets, jobs, results (large files)
+# Datasets (large files)
 datasets/
-jobs/
-results/
 
 # Output and logs
 # output/
@@ -24,6 +22,7 @@ test_gurobi.cpp
 
 # Gurobi license and log files
 *.log
+!jobs/**/*.log
 gurobi.env
 
 # Editor / OS

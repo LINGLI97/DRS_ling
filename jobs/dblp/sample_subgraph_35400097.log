@@ -1,0 +1,18 @@
+Loading /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/processed/dblp_4layer_topic_knb_drs_local.txt ...
+  read 1.35GB into memory in 0.6s
+  weights parsed in 1.0s (8519721 rows)
+  edges parsed in 15.7s (77071858 rows)
+  layers=4 sizes=[138485, 2136596, 6090978, 153662] total_nodes=8519721
+  target per-layer counts (V=1000): [16, 251, 715, 18]
+  [1/500] nodes=[16, 251, 715, 18] edges=1662 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_1
+  [50/500] nodes=[16, 251, 715, 18] edges=1644 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_50
+  [100/500] nodes=[16, 251, 715, 18] edges=1580 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_100
+  [150/500] nodes=[16, 251, 715, 18] edges=1314 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_150
+  [200/500] nodes=[16, 251, 715, 18] edges=1374 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_200
+  [250/500] nodes=[16, 251, 715, 18] edges=1728 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_250
+  [300/500] nodes=[16, 251, 715, 18] edges=1851 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_300
+  [350/500] nodes=[16, 251, 715, 18] edges=2015 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_350
+  [400/500] nodes=[16, 251, 715, 18] edges=1729 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_400
+  [450/500] nodes=[16, 251, 715, 18] edges=1648 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_450
+  [500/500] nodes=[16, 251, 715, 18] edges=1493 -> /scratch/prj/proj_loukides/ling/DRS_ling/datasets/dblp/dblp_sample/dblp_4layer_topic_knb_drs_local.txt_1000_sampled_500
+Done.

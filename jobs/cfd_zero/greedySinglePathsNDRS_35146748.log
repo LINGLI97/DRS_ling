@@ -1,0 +1,1 @@
+/var/lib/slurm/slurmd/job35146748/slurm_script: line 13: 2264618 Segmentation fault      (core dumped) /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedySinglePathsNDRS.exe -i /scratch/prj/proj_loukides/ling/DRS_ling/datasets/CFD/cfd_three_layers_zero_local.txt -o /scratch/prj/proj_loukides/ling/DRS_ling/results/cfd_zero/greedySinglePathsNDRS.txt

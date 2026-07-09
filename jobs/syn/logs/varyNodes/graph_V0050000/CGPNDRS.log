@@ -1,0 +1,6 @@
+=== START 2026-07-08T14:24:48+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/CGPNDRS.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyNodes/graph_V0050000.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/varyNodes/graph_V0050000/CGPNDRS.txt
+exit_code: 0
+=== END 2026-07-08T14:38:27+01:00 ===

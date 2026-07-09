@@ -1,0 +1,6 @@
+=== START 2026-07-09T06:04:40+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingPDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyRecipe/varyV_V0800000.txt
+jobs/syn/run_varyrecipe.sh: line 44: 1180018 Killed                  timeout 300 "$BIN/$exe.exe" -i "$INPUT" -o "$outfile"
+exit_code: 137
+=== END 2026-07-09T06:04:46+01:00 ===

@@ -1,0 +1,9 @@
+ObjectiveValue: 224
+TimeElapsed: 0.031528
+CompletedBeforeMaxTime: 1
+NrNodes:5
+0 4496
+0 4160
+1 1432
+2 1001
+3 1010

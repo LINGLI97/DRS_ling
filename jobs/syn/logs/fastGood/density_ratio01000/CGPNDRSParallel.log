@@ -1,0 +1,5 @@
+=== START 2026-07-08T02:30:37+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/CGPNDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/fastGood/density_ratio01000.txt
+exit_code: 124
+=== END 2026-07-08T02:32:37+01:00 ===

@@ -1,0 +1,6 @@
+=== START 2026-07-07T16:36:57+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedySinglePathsNDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyEdges/graph_E00500000.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/varyEdges/graph_E00500000/greedySinglePathsNDRSParallel.txt
+exit_code: 0
+=== END 2026-07-07T16:36:59+01:00 ===

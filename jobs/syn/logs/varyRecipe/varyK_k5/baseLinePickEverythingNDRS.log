@@ -1,0 +1,5 @@
+=== START 2026-07-09T04:05:43+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/baseLinePickEverythingNDRS.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyRecipe/varyK_k5.txt
+exit_code: 0
+=== END 2026-07-09T04:05:45+01:00 ===

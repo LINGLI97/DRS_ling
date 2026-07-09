@@ -1,0 +1,5 @@
+=== START 2026-07-08T03:26:08+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingPDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/sparseHeavy/sparseheavy_ratio00100.txt
+exit_code: 124
+=== END 2026-07-08T03:31:08+01:00 ===

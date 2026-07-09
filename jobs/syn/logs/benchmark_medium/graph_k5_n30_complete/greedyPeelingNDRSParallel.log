@@ -1,0 +1,6 @@
+=== START 2026-07-07T16:36:39+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingNDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/benchmark_medium/graph_k5_n30_complete.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/benchmark_medium/graph_k5_n30_complete/greedyPeelingNDRSParallel.txt
+exit_code: 0
+=== END 2026-07-07T16:36:40+01:00 ===

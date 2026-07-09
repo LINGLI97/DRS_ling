@@ -1,0 +1,4 @@
+ObjectiveValue: -nan
+TimeElapsed: 7.15282
+CompletedBeforeMaxTime: 1
+NrNodes:0

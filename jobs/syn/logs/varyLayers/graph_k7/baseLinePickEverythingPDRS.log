@@ -1,0 +1,6 @@
+=== START 2026-07-09T04:00:52+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/baseLinePickEverythingPDRS.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyLayers/graph_k7.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/varyLayers/graph_k7/baseLinePickEverythingPDRS.txt
+exit_code: 0
+=== END 2026-07-09T04:01:03+01:00 ===

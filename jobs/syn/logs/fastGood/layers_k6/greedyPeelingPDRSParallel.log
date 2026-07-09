@@ -1,0 +1,5 @@
+=== START 2026-07-08T01:44:42+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingPDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/fastGood/layers_k6.txt
+exit_code: 124
+=== END 2026-07-08T01:46:42+01:00 ===

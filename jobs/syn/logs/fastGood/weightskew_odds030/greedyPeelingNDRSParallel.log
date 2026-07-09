@@ -1,0 +1,5 @@
+=== START 2026-07-08T01:48:35+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingNDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/fastGood/weightskew_odds030.txt
+exit_code: 124
+=== END 2026-07-08T01:50:35+01:00 ===

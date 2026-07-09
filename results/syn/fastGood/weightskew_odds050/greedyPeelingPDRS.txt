@@ -1,0 +1,17 @@
+ObjectiveValue: 356
+TimeElapsed: 9.18797
+CompletedBeforeMaxTime: 1
+NrNodes:13
+0 263
+0 348
+0 1254
+0 1484
+0 2010
+0 3274
+0 3319
+0 3757
+0 3773
+1 1023
+2 3246
+3 1786
+4 2985

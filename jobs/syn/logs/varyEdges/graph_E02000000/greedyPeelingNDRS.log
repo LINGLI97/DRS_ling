@@ -1,0 +1,6 @@
+=== START 2026-07-07T17:27:21+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingNDRS.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyEdges/graph_E02000000.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/varyEdges/graph_E02000000/greedyPeelingNDRS.txt
+exit_code: 0
+=== END 2026-07-07T19:09:08+01:00 ===

@@ -1,0 +1,5 @@
+=== START 2026-07-09T05:46:32+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/dynSinglePathNDRSParallel.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyRecipe/varyE_ratio00250.txt
+exit_code: 0
+=== END 2026-07-09T05:46:33+01:00 ===

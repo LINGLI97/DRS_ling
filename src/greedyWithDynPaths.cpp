@@ -1,6 +1,8 @@
 #include "../include/greedyWithDynPaths.h"
 #include <unordered_map>
 #include <unordered_set>
+#include <chrono>
+#include <cstdlib>
 
 
 struct GreedyDynPathsVars{
@@ -189,8 +191,14 @@ void update_graph(GreedyDynPathsVars& vars, const PickedSet& picked){
 
 
 GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool display_iterations){
+    const bool profile = std::getenv("DRS_PROFILE_GREEDY_PATHS") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    double init_seconds = 0, dp_seconds = 0, next_seconds = 0, update_seconds = 0, best_copy_seconds = 0;
+    long long iterations = 0;
 
+    auto start = std::chrono::steady_clock::now();
     GreedyDynPathsVars  vars = initializeGreedyDyn(mpGraph);
+    if(profile) init_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
     float sum_of_weights_total = 0;
     int nr_nbs_total = 0;
@@ -201,9 +209,14 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
     best_solution.value = 0;
 
     while(true){
+        iterations++;
+        start = std::chrono::steady_clock::now();
         std::vector<std::vector<std::map<int,FloatInt>>> dp = calcDPTable1dir(vars);
+        if(profile) dp_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
+        start = std::chrono::steady_clock::now();
         PickedSet picked = next_path(dp, vars, sum_of_weights_total, nr_nbs_total);
+        if(profile) next_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         if(picked.nodes.size()==0) break;
 
         for(auto vi : picked.nodes){
@@ -211,18 +224,35 @@ GreedyWithDynPathsSol greedyDynPaths1dir(const MPGraphInterface& mpGraph, bool d
             picked_nodes_current.insert(vi);
         }
 
+        start = std::chrono::steady_clock::now();
         update_graph(vars, picked);
+        if(profile) update_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
         nr_nbs_total += picked.nbs.size();
         picked_nbs_current.insert(picked.nbs.begin(), picked.nbs.end());
 
         if(nr_nbs_total != 0 && sum_of_weights_total/nr_nbs_total > best_solution.value){
+            start = std::chrono::steady_clock::now();
             best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+            if(profile) best_copy_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         } else {
             break;
         }
+    }
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "GREEDY_PATHS_PROFILE serial PDRS"
+                  << " total=" << total_seconds
+                  << " init=" << init_seconds
+                  << " dp=" << dp_seconds
+                  << " next_path=" << next_seconds
+                  << " update_graph=" << update_seconds
+                  << " best_copy=" << best_copy_seconds
+                  << " other=" << (total_seconds - init_seconds - dp_seconds - next_seconds - update_seconds - best_copy_seconds)
+                  << " iterations=" << iterations
+                  << std::endl;
     }
     return best_solution;
 }
@@ -402,8 +432,14 @@ void update_graph2dir(GreedyDynPathsVars& vars, const PickedSet& picked){
 }
 
 GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool display_iterations){
+    const bool profile = std::getenv("DRS_PROFILE_GREEDY_PATHS") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    double init_seconds = 0, dp_seconds = 0, next_seconds = 0, update_seconds = 0, best_copy_seconds = 0;
+    long long iterations = 0;
 
+    auto start = std::chrono::steady_clock::now();
     GreedyDynPathsVars  vars = initializeGreedyDyn(mpGraph);
+    if(profile) init_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
 
     float sum_of_weights_total = 0;
@@ -415,9 +451,14 @@ GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool d
     best_solution.value = 0;
 
     while(true){
+        iterations++;
+        start = std::chrono::steady_clock::now();
         auto dp = calcDPTable2dir(vars);
+        if(profile) dp_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
+        start = std::chrono::steady_clock::now();
         PickedSet picked = next_path2dir(dp, vars, sum_of_weights_total, nr_nbs_total);
+        if(profile) next_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         if(picked.nodes.size()==0) break;
 
         for(auto vi : picked.nodes){
@@ -425,19 +466,35 @@ GreedyWithDynPathsSol greedyDynPaths2dir(const MPGraphInterface& mpGraph, bool d
             picked_nodes_current.insert(vi);
         }
 
+        start = std::chrono::steady_clock::now();
         update_graph2dir(vars, picked);
+        if(profile) update_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
         nr_nbs_total += picked.nbs.size();
         picked_nbs_current.insert(picked.nbs.begin(), picked.nbs.end());
 
         if(nr_nbs_total != 0 && sum_of_weights_total/nr_nbs_total > best_solution.value){
+            start = std::chrono::steady_clock::now();
             best_solution.value = sum_of_weights_total/nr_nbs_total;
             best_solution.picked_nodes = picked_nodes_current;
             best_solution.picked_nbs = picked_nbs_current;
+            if(profile) best_copy_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         } else {
             break;
         }
     }
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "GREEDY_PATHS_PROFILE serial NDRS"
+                  << " total=" << total_seconds
+                  << " init=" << init_seconds
+                  << " dp=" << dp_seconds
+                  << " next_path=" << next_seconds
+                  << " update_graph=" << update_seconds
+                  << " best_copy=" << best_copy_seconds
+                  << " other=" << (total_seconds - init_seconds - dp_seconds - next_seconds - update_seconds - best_copy_seconds)
+                  << " iterations=" << iterations
+                  << std::endl;
+    }
     return best_solution;
 }
-

@@ -1,6 +1,8 @@
 #include "../include/algorithmWrappers.h"
 
 #include <cmath>
+#include <chrono>
+#include <cstdlib>
 #include <limits>
 #include <mutex>
 #include <omp.h>
@@ -356,17 +358,63 @@ static Algorithms::Solution buildSolutionP(
 namespace Algorithms {
 
 Solution coneInitializedGreedyPeelingPDRSParallel(const MultipartiteSetGraph& graph) {
+    const bool profile = std::getenv("DRS_PROFILE_CGP") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    auto start = std::chrono::steady_clock::now();
     MPGraphAsGreedyGraph mappedGraph = mpGraphToGreedyGraph(&graph, false);
+    double map_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     auto initialActive = selectBestConeParallel(mappedGraph.greedyGraph, ShadowModeP::PDRS);
+    double select_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     auto bestActive = peelActiveSetParallel(initialActive, mappedGraph.greedyGraph, ShadowModeP::PDRS);
-    return buildSolutionP(mappedGraph, bestActive, ShadowModeP::PDRS);
+    double peel_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
+    Solution sol = buildSolutionP(mappedGraph, bestActive, ShadowModeP::PDRS);
+    double build_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "CGP_PROFILE parallel PDRS"
+                  << " total=" << total_seconds
+                  << " map=" << map_seconds
+                  << " select_cone=" << select_seconds
+                  << " peel=" << peel_seconds
+                  << " build_solution=" << build_seconds
+                  << " initial_active=" << initialActive.size()
+                  << " best_active=" << bestActive.size()
+                  << std::endl;
+    }
+    return sol;
 }
 
 Solution coneInitializedGreedyPeelingNDRSParallel(const MultipartiteSetGraph& graph) {
+    const bool profile = std::getenv("DRS_PROFILE_CGP") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    auto start = std::chrono::steady_clock::now();
     MPGraphAsGreedyGraph mappedGraph = mpGraphToGreedyGraph(&graph, true);
+    double map_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     auto initialActive = selectBestConeParallel(mappedGraph.greedyGraph, ShadowModeP::NDRS);
+    double select_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     auto bestActive = peelActiveSetParallel(initialActive, mappedGraph.greedyGraph, ShadowModeP::NDRS);
-    return buildSolutionP(mappedGraph, bestActive, ShadowModeP::NDRS);
+    double peel_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
+    Solution sol = buildSolutionP(mappedGraph, bestActive, ShadowModeP::NDRS);
+    double build_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "CGP_PROFILE parallel NDRS"
+                  << " total=" << total_seconds
+                  << " map=" << map_seconds
+                  << " select_cone=" << select_seconds
+                  << " peel=" << peel_seconds
+                  << " build_solution=" << build_seconds
+                  << " initial_active=" << initialActive.size()
+                  << " best_active=" << bestActive.size()
+                  << std::endl;
+    }
+    return sol;
 }
 
 }  // namespace Algorithms

@@ -1,0 +1,10 @@
+[2026-07-07T13:39:05+01:00] running dynSinglePathPDRS on erc-hpc-comp128
+[2026-07-07T13:39:06+01:00] running dynSinglePathPDRSParallel on erc-hpc-comp128
+[2026-07-07T13:39:07+01:00] running dynSinglePathNDRS on erc-hpc-comp128
+[2026-07-07T13:39:14+01:00] running dynSinglePathNDRSParallel on erc-hpc-comp128
+summary: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/summary.csv
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"dynSinglePathPDRS","ok","330.462","0.548324","1","5","1.46","196608","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathPDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathPDRS.stdout"
+"dynSinglePathPDRSParallel","ok","330.462","0.537529","1","5","1.09","194560","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathPDRSParallel.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathPDRSParallel.stdout"
+"dynSinglePathNDRS","ok","134.294","5.51069","1","5","6.15","876544","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathNDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathNDRS.stdout"
+"dynSinglePathNDRSParallel","ok","134.294","3.17707","1","5","3.78","876544","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathNDRSParallel.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_dyn_single_path_profile/job_35475578/dynSinglePathNDRSParallel.stdout"

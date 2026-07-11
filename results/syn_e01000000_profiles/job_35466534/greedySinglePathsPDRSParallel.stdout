@@ -1,0 +1,1 @@
+GREEDY_PATHS_PROFILE parallel PDRS total=1.25409 init=0.216464 dp=0.899206 next_path=0.0248699 update_graph=5.8243e-05 best_copy=4.453e-06 other=0.113487 iterations=3

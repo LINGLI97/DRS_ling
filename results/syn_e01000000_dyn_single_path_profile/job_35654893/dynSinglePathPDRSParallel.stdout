@@ -1,0 +1,1 @@
+DYN_SINGLE_PATH_PROFILE parallel PDRS total=0.236965 adjacency=0.121273 weights=0.00104904 dp_init=0.00469422 dp=0.0845222 best_scan=0.0247679 traceback=1.71661e-05 solution=0 layers=5 vertices=200000 edges=1000000 run_parallel=1 threads=32

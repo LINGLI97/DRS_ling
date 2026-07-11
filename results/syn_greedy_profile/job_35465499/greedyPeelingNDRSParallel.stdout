@@ -1,0 +1,1 @@
+GREEDY_PROFILE parallel total=20.5258 init=0.33199 collect_affected=1.86742 remove=2.8837 update_nb_sets=14.9353 other=0.507413 iterations=199999 removed_nodes_total=200000 affected_nbs_total=8874253

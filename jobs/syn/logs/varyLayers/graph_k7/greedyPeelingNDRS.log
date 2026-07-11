@@ -1,0 +1,4 @@
+=== START 2026-07-09T10:11:39+01:00 ===
+exe: /scratch/prj/proj_loukides/ling/DRS_ling/build/bin/greedyPeelingNDRS.exe
+input: /scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyLayers/graph_k7.txt
+output: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn/varyLayers/graph_k7/greedyPeelingNDRS.txt

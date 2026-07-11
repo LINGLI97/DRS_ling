@@ -1,6 +1,8 @@
 #include "../include/algorithmWrappers.h"
 
 #include <cmath>
+#include <chrono>
+#include <cstdlib>
 #include <limits>
 #include <queue>
 #include <unordered_set>
@@ -301,21 +303,67 @@ std::unordered_set<Vertex> selectBestCone(const GreedyGraph& graph, ShadowMode m
 namespace Algorithms {
 
 Solution coneInitializedGreedyPeelingPDRS(const MultipartiteSetGraph& graph) {
+    const bool profile = std::getenv("DRS_PROFILE_CGP") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    auto start = std::chrono::steady_clock::now();
     MPGraphAsGreedyGraph mappedGraph = mpGraphToGreedyGraph(&graph, false);
+    double map_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     std::unordered_set<Vertex> initialActive =
         selectBestCone(mappedGraph.greedyGraph, ShadowMode::PDRS);
+    double select_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     std::unordered_set<Vertex> bestActive =
         peelActiveSet(initialActive, mappedGraph.greedyGraph, ShadowMode::PDRS);
-    return buildSolution(mappedGraph, bestActive, ShadowMode::PDRS);
+    double peel_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
+    Solution sol = buildSolution(mappedGraph, bestActive, ShadowMode::PDRS);
+    double build_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "CGP_PROFILE serial PDRS"
+                  << " total=" << total_seconds
+                  << " map=" << map_seconds
+                  << " select_cone=" << select_seconds
+                  << " peel=" << peel_seconds
+                  << " build_solution=" << build_seconds
+                  << " initial_active=" << initialActive.size()
+                  << " best_active=" << bestActive.size()
+                  << std::endl;
+    }
+    return sol;
 }
 
 Solution coneInitializedGreedyPeelingNDRS(const MultipartiteSetGraph& graph) {
+    const bool profile = std::getenv("DRS_PROFILE_CGP") != nullptr;
+    const auto total_start = std::chrono::steady_clock::now();
+    auto start = std::chrono::steady_clock::now();
     MPGraphAsGreedyGraph mappedGraph = mpGraphToGreedyGraph(&graph, true);
+    double map_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     std::unordered_set<Vertex> initialActive =
         selectBestCone(mappedGraph.greedyGraph, ShadowMode::NDRS);
+    double select_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
     std::unordered_set<Vertex> bestActive =
         peelActiveSet(initialActive, mappedGraph.greedyGraph, ShadowMode::NDRS);
-    return buildSolution(mappedGraph, bestActive, ShadowMode::NDRS);
+    double peel_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    start = std::chrono::steady_clock::now();
+    Solution sol = buildSolution(mappedGraph, bestActive, ShadowMode::NDRS);
+    double build_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - total_start).count();
+        std::cerr << "CGP_PROFILE serial NDRS"
+                  << " total=" << total_seconds
+                  << " map=" << map_seconds
+                  << " select_cone=" << select_seconds
+                  << " peel=" << peel_seconds
+                  << " build_solution=" << build_seconds
+                  << " initial_active=" << initialActive.size()
+                  << " best_active=" << bestActive.size()
+                  << std::endl;
+    }
+    return sol;
 }
 
 }  // namespace Algorithms

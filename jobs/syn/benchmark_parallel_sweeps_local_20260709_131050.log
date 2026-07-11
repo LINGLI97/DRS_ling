@@ -1,0 +1,30 @@
+[2026-07-09T13:10:48+01:00] building executables
+make: Nothing to be done for 'all'.
+[2026-07-09T13:10:48+01:00] building graph generator
+[2026-07-09T13:10:52+01:00] skipping graph generation
+[2026-07-09T13:10:52+01:00] datasets: 15
+[2026-07-09T13:10:52+01:00] varyEdges/graph_E00500000 dynSinglePathPDRS
+[2026-07-09T13:10:53+01:00] varyEdges/graph_E00500000 dynSinglePathPDRSParallel
+[2026-07-09T13:10:54+01:00] varyEdges/graph_E00500000 dynSinglePathNDRS
+[2026-07-09T13:10:56+01:00] varyEdges/graph_E00500000 dynSinglePathNDRSParallel
+[2026-07-09T13:10:57+01:00] varyEdges/graph_E00500000 greedySinglePathsPDRS
+[2026-07-09T13:10:58+01:00] varyEdges/graph_E00500000 greedySinglePathsPDRSParallel
+[2026-07-09T13:10:59+01:00] varyEdges/graph_E00500000 greedySinglePathsNDRS
+[2026-07-09T13:11:04+01:00] varyEdges/graph_E00500000 greedySinglePathsNDRSParallel
+[2026-07-09T13:11:07+01:00] varyEdges/graph_E00500000 greedyPeelingPDRS
+[2026-07-09T13:11:37+01:00] varyEdges/graph_E00500000 greedyPeelingPDRSParallel
+[2026-07-09T13:11:55+01:00] varyEdges/graph_E00500000 greedyPeelingNDRS
+[2026-07-09T13:12:55+01:00] varyEdges/graph_E00500000 greedyPeelingNDRSParallel
+[2026-07-09T13:13:25+01:00] varyEdges/graph_E00500000 CGPPDRS
+[2026-07-09T13:13:30+01:00] varyEdges/graph_E00500000 CGPPDRSParallel
+[2026-07-09T13:13:32+01:00] varyEdges/graph_E00500000 CGPNDRS
+[2026-07-09T13:13:39+01:00] varyEdges/graph_E00500000 CGPNDRSParallel
+[2026-07-09T13:13:42+01:00] varyEdges/graph_E01000000 dynSinglePathPDRS
+[2026-07-09T13:13:43+01:00] varyEdges/graph_E01000000 dynSinglePathPDRSParallel
+[2026-07-09T13:13:44+01:00] varyEdges/graph_E01000000 dynSinglePathNDRS
+[2026-07-09T13:13:49+01:00] varyEdges/graph_E01000000 dynSinglePathNDRSParallel
+[2026-07-09T13:13:51+01:00] varyEdges/graph_E01000000 greedySinglePathsPDRS
+[2026-07-09T13:13:53+01:00] varyEdges/graph_E01000000 greedySinglePathsPDRSParallel
+[2026-07-09T13:13:55+01:00] varyEdges/graph_E01000000 greedySinglePathsNDRS
+[2026-07-09T13:14:26+01:00] varyEdges/graph_E01000000 greedySinglePathsNDRSParallel
+[2026-07-09T13:14:41+01:00] varyEdges/graph_E01000000 greedyPeelingPDRS

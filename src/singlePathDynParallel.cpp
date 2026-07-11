@@ -1,21 +1,67 @@
 #include "../include/singlePathDynParallel.h"
 #include <unordered_map>
-#include <unordered_set>
-#include <mutex>
+#include <cstddef>
+#include <omp.h>
+#include <chrono>
+#include <cstdlib>
 
-static void create_adjacency_lists_p(const MPGraphInterface& mpGraph, MPArcList& forwardEdges, MPArcList& backwardEdges){
+static inline double dyn_parallel_now_seconds(){
+    return std::chrono::duration<double>(
+        std::chrono::high_resolution_clock::now().time_since_epoch()).count();
+}
+
+struct DynSinglePathParallelProfile{
+    bool enabled = std::getenv("DRS_PROFILE_DYN_SINGLE_PATH") != nullptr;
+    double adjacency = 0.0;
+    double weights = 0.0;
+    double dp_init = 0.0;
+    double dp = 0.0;
+    double best_scan = 0.0;
+    double traceback = 0.0;
+    double solution = 0.0;
+};
+
+static void print_dyn_parallel_profile(const char* direction,
+                                       const DynSinglePathParallelProfile& profile,
+                                       double total, int layers, size_t vertices,
+                                       size_t edges, bool run_parallel){
+    if(!profile.enabled) return;
+    std::cerr << "DYN_SINGLE_PATH_PROFILE parallel " << direction
+              << " total=" << total
+              << " adjacency=" << profile.adjacency
+              << " weights=" << profile.weights
+              << " dp_init=" << profile.dp_init
+              << " dp=" << profile.dp
+              << " best_scan=" << profile.best_scan
+              << " traceback=" << profile.traceback
+              << " solution=" << profile.solution
+              << " layers=" << layers
+              << " vertices=" << vertices
+              << " edges=" << edges
+              << " run_parallel=" << (run_parallel ? 1 : 0)
+              << " threads=" << omp_get_max_threads()
+              << std::endl;
+}
+
+static bool use_parallel_ndrs_dp(size_t edge_count, size_t vertex_count){
+    return omp_get_max_threads() > 1 && edge_count >= 100000 && edge_count >= vertex_count * 4;
+}
+
+static size_t create_adjacency_lists_p(const MPGraphInterface& mpGraph, MPArcList& forwardEdges, MPArcList& backwardEdges){
     for(int layer=0; layer<mpGraph.getLayers(); layer++){
         int eltIntLayer = mpGraph.getElementsInLayer(layer);
         forwardEdges[layer] = std::vector<std::vector<int>>(eltIntLayer);
         backwardEdges[layer] = std::vector<std::vector<int>>(eltIntLayer);
     }
     std::unique_ptr<EdgeIterator> it = mpGraph.getEdgeIterator();
+    size_t edge_count = 0;
     while(it->has_next()){
         Edge e = it->current();
         VertexIndex vi1 = e.first;
         VertexIndex vi2 = e.second;
         forwardEdges[vi1.layer][vi1.element].push_back(vi2.element);
         backwardEdges[vi2.layer][vi2.element].push_back(vi1.element);
+        edge_count++;
         it->next();
     }
     for(int layer=0; layer<mpGraph.getLayers(); layer++){
@@ -24,19 +70,28 @@ static void create_adjacency_lists_p(const MPGraphInterface& mpGraph, MPArcList&
             sort(backwardEdges[layer][element].begin(),backwardEdges[layer][element].end());
         }
     }
+    return edge_count;
 }
 
 
 // PDRS: each x in a layer writes only to dp[layer][x] — no conflicts between threads.
 SinglePathDynSol singlePathDyn1DirNbsParallel(const MPGraphInterface& mpGraph){
+    DynSinglePathParallelProfile profile;
+    const double total_start = dyn_parallel_now_seconds();
+    double phase_start = dyn_parallel_now_seconds();
     MPArcList forwardEdges(mpGraph.getLayers());
     MPArcList backwardEdges(mpGraph.getLayers());
-    create_adjacency_lists_p(mpGraph, forwardEdges, backwardEdges);
+    size_t edge_count = create_adjacency_lists_p(mpGraph, forwardEdges, backwardEdges);
+    profile.adjacency += dyn_parallel_now_seconds() - phase_start;
 
     int nr_layers = mpGraph.getLayers();
     std::vector<int> eltsPerLayer;
+    size_t vertex_count = 0;
     for(int layer=0; layer<nr_layers; layer++)
         eltsPerLayer.push_back(mpGraph.getElementsInLayer(layer));
+    for(int elts : eltsPerLayer)
+        vertex_count += elts;
+    const bool run_parallel = use_parallel_ndrs_dp(edge_count, vertex_count);
 
     struct FloatInt{
         float sum_of_weights;
@@ -44,23 +99,28 @@ SinglePathDynSol singlePathDyn1DirNbsParallel(const MPGraphInterface& mpGraph){
     };
 
     std::vector<std::vector<float>> weights(nr_layers);
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=0; layer<nr_layers; layer++){
         weights[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++)
             weights[layer][x] = mpGraph.getValue({layer,x});
     }
+    profile.weights += dyn_parallel_now_seconds() - phase_start;
 
     std::vector<std::vector<std::map<int,FloatInt>>> dp(nr_layers);
 
     dp[0].resize(eltsPerLayer[0]);
-    #pragma omp parallel for schedule(static)
+    phase_start = dyn_parallel_now_seconds();
+    #pragma omp parallel for schedule(static) if(run_parallel)
     for(int x=0; x<eltsPerLayer[0]; x++){
         dp[0][x][1] = {weights[0][x], 0};
     }
+    profile.dp_init += dyn_parallel_now_seconds() - phase_start;
 
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=1; layer<nr_layers; layer++){
         dp[layer].resize(eltsPerLayer[layer]);
-        #pragma omp parallel for schedule(dynamic)
+        #pragma omp parallel for schedule(static) if(run_parallel)
         for(int x=0; x<eltsPerLayer[layer]; x++){
             int xLeftNbs = backwardEdges[layer][x].size();
             float xWeight = weights[layer][x];
@@ -76,10 +136,12 @@ SinglePathDynSol singlePathDyn1DirNbsParallel(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.dp += dyn_parallel_now_seconds() - phase_start;
 
     int best_last_element = -1;
     float best_weight = 0;
     int best_nr_nbs = 1;
+    phase_start = dyn_parallel_now_seconds();
     for(int x=0; x<eltsPerLayer[nr_layers-1]; x++){
         for(const auto& mapResult : dp[nr_layers-1][x]){
             float sum_of_weights_cand = mapResult.second.sum_of_weights;
@@ -91,15 +153,22 @@ SinglePathDynSol singlePathDyn1DirNbsParallel(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.best_scan += dyn_parallel_now_seconds() - phase_start;
 
     SinglePathDynSol sol;
-    if(best_last_element==-1) return {0,{},{}};
+    if(best_last_element==-1){
+        print_dyn_parallel_profile("PDRS", profile,
+                                   dyn_parallel_now_seconds() - total_start,
+                                   nr_layers, vertex_count, edge_count, run_parallel);
+        return {0,{},{}};
+    }
 
     sol.max_value = best_weight/best_nr_nbs;
     sol.picked_nodes.insert({nr_layers-1, best_last_element});
 
     int current_element = best_last_element;
     int current_nr_nbs = best_nr_nbs;
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=nr_layers-1; layer>0; layer--){
         for(int y : backwardEdges[layer][current_element])
             sol.picked_neighbors.insert({layer-1, y});
@@ -108,22 +177,33 @@ SinglePathDynSol singlePathDyn1DirNbsParallel(const MPGraphInterface& mpGraph){
         current_element = previous_node;
         sol.picked_nodes.insert({layer-1, current_element});
     }
+    profile.traceback += dyn_parallel_now_seconds() - phase_start;
+    print_dyn_parallel_profile("PDRS", profile,
+                               dyn_parallel_now_seconds() - total_start,
+                               nr_layers, vertex_count, edge_count, run_parallel);
     return sol;
 }
 
 
 // NDRS: dp[layer][y][z][k].
-// Layer 0 init: restructured to y-outer so each thread owns dp[0][y] exclusively.
-// Layer k: multiple x's can write dp[layer][y] for the same y — protected by per-y mutex.
+// Layer 0 and later layers are y-outer, so each thread owns dp[layer][y].
 SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
+    DynSinglePathParallelProfile profile;
+    const double total_start = dyn_parallel_now_seconds();
+    double phase_start = dyn_parallel_now_seconds();
     MPArcList forwardEdges(mpGraph.getLayers());
     MPArcList backwardEdges(mpGraph.getLayers());
-    create_adjacency_lists_p(mpGraph, forwardEdges, backwardEdges);
+    size_t edge_count = create_adjacency_lists_p(mpGraph, forwardEdges, backwardEdges);
+    profile.adjacency += dyn_parallel_now_seconds() - phase_start;
 
     int nr_layers = mpGraph.getLayers();
     std::vector<int> eltsPerLayer;
+    size_t vertex_count = 0;
     for(int layer=0; layer<nr_layers; layer++)
         eltsPerLayer.push_back(mpGraph.getElementsInLayer(layer));
+    for(int elts : eltsPerLayer)
+        vertex_count += elts;
+    const bool run_parallel = use_parallel_ndrs_dp(edge_count, vertex_count);
 
     struct FloatInt{
         float sum_of_weights;
@@ -131,11 +211,13 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
     };
 
     std::vector<std::vector<float>> weights(nr_layers);
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=0; layer<nr_layers; layer++){
         weights[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++)
             weights[layer][x] = mpGraph.getValue({layer,x});
     }
+    profile.weights += dyn_parallel_now_seconds() - phase_start;
 
     using SparseDPRow = std::unordered_map<int, std::map<int,FloatInt>>;
     std::vector<std::vector<SparseDPRow>> dp;
@@ -145,39 +227,38 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
 
     // Layer 0 init: y-outer (equivalent to original z-outer, but each thread writes its own dp[0][y]).
     // y in layer 0, z in forwardEdges[0][y] (= layer 1 forward neighbors of y).
-    #pragma omp parallel for schedule(dynamic)
+    phase_start = dyn_parallel_now_seconds();
+    #pragma omp parallel for schedule(dynamic) if(run_parallel)
     for(int y=0; y<eltsPerLayer[0]; y++){
         for(int z : forwardEdges[0][y]){
             int nr_nbs = (int)backwardEdges[1][z].size();
             dp[0][y][z][nr_nbs] = {weights[0][y] + weights[1][z], -1};
         }
     }
+    profile.dp_init += dyn_parallel_now_seconds() - phase_start;
 
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=1; layer<nr_layers-1; layer++){
-        std::vector<std::mutex> y_mutexes(eltsPerLayer[layer]);
-        #pragma omp parallel for schedule(dynamic)
-        for(int x=0; x<eltsPerLayer[layer-1]; x++){
-            std::unordered_set<int> elts_two_layers_further;
-            for(int y : forwardEdges[layer-1][x])
-                elts_two_layers_further.insert(forwardEdges[layer][y].begin(), forwardEdges[layer][y].end());
+        #pragma omp parallel for schedule(dynamic) if(run_parallel)
+        for(int y=0; y<eltsPerLayer[layer]; y++){
+            auto& yRow = dp[layer][y];
+            for(int x : backwardEdges[layer][y]){
+                auto yit = dp[layer-1][x].find(y);
+                if(yit == dp[layer-1][x].end()) continue;
 
-            for(int z : elts_two_layers_further){
                 std::vector<int>& nbs_from_left = forwardEdges[layer-1][x];
-                std::vector<int>& nbs_from_right = backwardEdges[layer+1][z];
-                std::vector<int> shared_middle_elts;
-                int i=0, j=0;
-                while(i<(int)nbs_from_left.size() && j<(int)nbs_from_right.size()){
-                    if(nbs_from_left[i]==nbs_from_right[j]){ shared_middle_elts.push_back(nbs_from_left[i]); i++; j++; }
-                    else if(nbs_from_left[i]<nbs_from_right[j]) i++;
-                    else j++;
-                }
-                int extra_nbs = (int)nbs_from_left.size() + (int)nbs_from_right.size() - (int)shared_middle_elts.size();
+                for(int z : forwardEdges[layer][y]){
+                    std::vector<int>& nbs_from_right = backwardEdges[layer+1][z];
+                    int nr_shared_nbs = 0;
+                    int i=0, j=0;
+                    while(i<(int)nbs_from_left.size() && j<(int)nbs_from_right.size()){
+                        if(nbs_from_left[i]==nbs_from_right[j]){ nr_shared_nbs++; i++; j++; }
+                        else if(nbs_from_left[i]<nbs_from_right[j]) i++;
+                        else j++;
+                    }
+                    int extra_nbs = (int)nbs_from_left.size() + (int)nbs_from_right.size() - nr_shared_nbs;
 
-                for(int y : shared_middle_elts){
-                    auto yit = dp[layer-1][x].find(y);
-                    if(yit == dp[layer-1][x].end()) continue;
-                    std::lock_guard<std::mutex> lock(y_mutexes[y]);
-                    auto& zTable = dp[layer][y][z];
+                    auto& zTable = yRow[z];
                     for(const auto& fi : yit->second){
                         int new_total_nbs = fi.first + extra_nbs;
                         float new_weight = fi.second.sum_of_weights + weights[layer+1][z];
@@ -189,9 +270,11 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.dp += dyn_parallel_now_seconds() - phase_start;
 
     float highest_path_value = 0;
     int best_x=-1, best_y=-1, best_z=-1, remaining_nbs=0;
+    phase_start = dyn_parallel_now_seconds();
     for(int y=0; y<eltsPerLayer[nr_layers-2]; y++){
         for(int z : forwardEdges[nr_layers-2][y]){
             auto zit = dp[nr_layers-2][y].find(z);
@@ -209,12 +292,19 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
             }
         }
     }
-    if(best_z==-1) return {0,{},{}};
+    profile.best_scan += dyn_parallel_now_seconds() - phase_start;
+    if(best_z==-1){
+        print_dyn_parallel_profile("NDRS", profile,
+                                   dyn_parallel_now_seconds() - total_start,
+                                   nr_layers, vertex_count, edge_count, run_parallel);
+        return {0,{},{}};
+    }
 
     SinglePathDynSol solution;
     solution.max_value = highest_path_value;
     std::vector<int> sequence = {best_z, best_y, best_x};
     int current_x = best_x, current_y = best_y, current_z = best_z;
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=nr_layers-3; layer>0; layer--){
         std::vector<int>& nbs_from_left = forwardEdges[layer][current_x];
         std::vector<int>& nbs_from_right = backwardEdges[layer+2][current_z];
@@ -231,7 +321,9 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
         current_y = current_x;
         current_x = new_elt;
     }
+    profile.traceback += dyn_parallel_now_seconds() - phase_start;
 
+    phase_start = dyn_parallel_now_seconds();
     for(int layer=nr_layers-1; layer>=0; layer--){
         int current_node = sequence[nr_layers-1-layer];
         solution.picked_nodes.insert({layer, current_node});
@@ -242,5 +334,9 @@ SinglePathDynSol singlePathDynNbsParallel(const MPGraphInterface& mpGraph){
             for(int elt : backwardEdges[layer][current_node])
                 solution.picked_neighbors.insert({layer-1, elt});
     }
+    profile.solution += dyn_parallel_now_seconds() - phase_start;
+    print_dyn_parallel_profile("NDRS", profile,
+                               dyn_parallel_now_seconds() - total_start,
+                               nr_layers, vertex_count, edge_count, run_parallel);
     return solution;
 }

@@ -1,0 +1,3 @@
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"SLPPDRS","ok","180.545","452.417","1","7","453.10","227840","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp_profile/job_35468302/SLPPDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp_profile/job_35468302/SLPPDRS.stdout"
+"SLPNDRS","ok","96.0968","448.842","1","7","449.47","227840","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp_profile/job_35468302/SLPNDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp_profile/job_35468302/SLPNDRS.stdout"

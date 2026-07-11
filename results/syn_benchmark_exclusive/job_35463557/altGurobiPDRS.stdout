@@ -1,0 +1,6 @@
+Warning: Failed to open log file 'output/logs/gurobi.log'
+Set parameter TSPort to value 28000
+Set parameter TokenServer to value "license.er.kcl.ac.uk"
+Set parameter LogFile to value "output/logs/gurobi.log"
+terminate called after throwing an instance of 'GRBException'
+timeout: the monitored command dumped core

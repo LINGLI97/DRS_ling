@@ -1,0 +1,5 @@
+[2026-07-07T08:56:32+01:00] running greedyPeelingPDRS on erc-hpc-comp233
+[2026-07-07T08:56:53+01:00] running greedyPeelingPDRSParallel on erc-hpc-comp233
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"greedyPeelingPDRS","ok","358.673","20.0593","1","138","20.43","521308","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465581/greedyPeelingPDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465581/greedyPeelingPDRS.stdout"
+"greedyPeelingPDRSParallel","ok","358.673","14.4554","1","138","14.88","573004","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465581/greedyPeelingPDRSParallel.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465581/greedyPeelingPDRSParallel.stdout"

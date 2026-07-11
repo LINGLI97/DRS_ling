@@ -12,9 +12,38 @@ using namespace std;
 #include "../../include/cmdline.h"
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 
 #include <numeric>
 using namespace chrono;
+
+static inline double now_seconds() {
+    return chrono::duration<double>(chrono::high_resolution_clock::now().time_since_epoch()).count();
+}
+
+struct SLPProfile {
+    bool enabled = std::getenv("DRS_PROFILE_SLP") != nullptr;
+    double read_input = 0.0;
+    double layer_copy = 0.0;
+    double build_subgraph = 0.0;
+    double gar = 0.0;
+    double select_candidate = 0.0;
+    double intersect_solution = 0.0;
+    double prune_forward = 0.0;
+    double prune_backward = 0.0;
+    double prune_intersect = 0.0;
+    double score = 0.0;
+    double write_output = 0.0;
+    double gar_init = 0.0;
+    double gar_try_push = 0.0;
+    double gar_update_mp = 0.0;
+    double gar_update_score = 0.0;
+    double gar_best_copy = 0.0;
+    long long gar_calls = 0;
+    long long gar_iterations = 0;
+};
+
+static SLPProfile slp_profile;
 
 
 
@@ -309,60 +338,54 @@ struct GARResult {
     vector<unordered_set<int>> topMiddles;             // 与 topScores 对应
 };
 
-// 判等工具：比较两个 unordered_set 是否完全相同
-static inline bool same_set(const unordered_set<int>& a, const unordered_set<int>& b){
-    if(a.size()!=b.size()) return false;
-    for(auto &x:a) if(!b.count(x)) return false;
-    return true;
+static void try_push_topK_step(int K,
+                               double score,
+                               int step,
+                               vector<double>& topScores,
+                               vector<int>& topSteps)
+{
+    if (K <= 0) return;
+    if ((int)topScores.size() >= K && score <= topScores.back()) return;
+
+    auto pos = topScores.begin();
+    while (pos != topScores.end() && *pos > score) ++pos;
+    size_t idx = (size_t)distance(topScores.begin(), pos);
+
+    topScores.insert(topScores.begin() + idx, score);
+    topSteps.insert(topSteps.begin() + idx, step);
+
+    if ((int)topScores.size() > K) {
+        topScores.resize(K);
+        topSteps.resize(K);
+    }
 }
 
-
-static void try_push_topK(int K,
-                          double score,
-                          const unordered_set<int>& src,
-                          const unordered_set<int>& mid,
-                          vector<double>& topScores,
-                          vector<unordered_set<int>>& topSources,
-                          vector<unordered_set<int>>& topMiddles)
+static unordered_set<int> reconstruct_sources_at_step(
+        const unordered_set<int>& initialSources,
+        const vector<int>& removedSources,
+        int step)
 {
-    // 去重：分数与两个集合都相同则忽略
-    for(size_t i=0;i<topScores.size();++i){
-        if (fabs(topScores[i]-score) < 1e-12
-            && same_set(topSources[i], src)
-            && same_set(topMiddles[i], mid)) return;
+    unordered_set<int> result = initialSources;
+    int limit = min(step, (int)removedSources.size());
+    for (int i = 0; i < limit; ++i) {
+        result.erase(removedSources[i]);
     }
+    return result;
+}
 
-    // 插入
-    topScores.push_back(score);
-    topSources.push_back(src);
-    topMiddles.push_back(mid);
-
-    // 按分数降序排序
-    vector<int> idx(topScores.size());
-    iota(idx.begin(), idx.end(), 0);
-    sort(idx.begin(), idx.end(), [&](int i, int j){
-        return topScores[i] > topScores[j];
-    });
-
-    // 重新按排序结果重排三个容器
-    vector<double> ns; ns.reserve(idx.size());
-    vector<unordered_set<int>> ns_src, ns_mid;
-    ns_src.reserve(idx.size()); ns_mid.reserve(idx.size());
-    for(int t: idx){
-        ns.push_back(topScores[t]);
-        ns_src.push_back(topSources[t]);
-        ns_mid.push_back(topMiddles[t]);
+static unordered_set<int> reconstruct_middles_at_step(
+        const unordered_set<int>& initialMiddles,
+        const vector<vector<int>>& removedMiddles,
+        int step)
+{
+    unordered_set<int> result = initialMiddles;
+    int limit = min(step, (int)removedMiddles.size());
+    for (int i = 0; i < limit; ++i) {
+        for (int mid : removedMiddles[i]) {
+            result.erase(mid);
+        }
     }
-    topScores.swap(ns);
-    topSources.swap(ns_src);
-    topMiddles.swap(ns_mid);
-
-    // 截断为K个
-    if((int)topScores.size() > K){
-        topScores.resize(K);
-        topSources.resize(K);
-        topMiddles.resize(K);
-    }
+    return result;
 }
 
 
@@ -374,15 +397,15 @@ GARResult GAR_topK(int& numSource, int& numMiddle,
                    unordered_map<int, unordered_set<int>> &midSource,
                    int K = 5)
 {
+    const double gar_start = now_seconds();
+    slp_profile.gar_calls++;
     multimap<double, int> sourceScore_id;
-    multimap<double, int> MaxScore_id;
     unordered_map<int, double> id_sourceScore;
 
-    unordered_set<int> maxSet;                  // 当前最佳的 middle 集
     unordered_set<int> nodeSet;                 // 当前的 middle 集
     unordered_set<int> pickedSource_tmp;        // 当前的 source 选择
-    unordered_set<int> pickedSource_best;       // 最佳的 source 选择
 
+    double phase_start = now_seconds();
     for(auto &source2mid: sourceMid){
         int source_id = source2mid.first;
         double sum_source_i = score_source[source_id];
@@ -400,67 +423,94 @@ GARResult GAR_topK(int& numSource, int& numMiddle,
         nodeSet.insert(iter.first);
         sum_weight += score_mid[iter.first];
     }
+    unordered_set<int> initialSources = pickedSource_tmp;
+    unordered_set<int> initialMiddles = nodeSet;
+    vector<int> removedSources;
+    vector<vector<int>> removedMiddles;
+    removedSources.reserve(sourceMid.size());
+    removedMiddles.reserve(sourceMid.size());
 
     int denominator = (int)sourceMid.size() + (int)midSource.size();
     double max_numerator = sum_weight;
     double maxScore = (denominator? (double)max_numerator/denominator : 0.0);
-    maxSet = nodeSet;
     double newScore = maxScore;
 
     // Top-K 容器
     vector<double> topScores;
-    vector<unordered_set<int>> topSources, topMiddles;
-    topScores.reserve(K); topSources.reserve(K); topMiddles.reserve(K);
+    vector<int> topSteps;
+    topScores.reserve(K);
+    topSteps.reserve(K);
 
     // 初始化：把起始状态作为候选
-    try_push_topK(K, maxScore, pickedSource_tmp, nodeSet, topScores, topSources, topMiddles);
-    pickedSource_best = pickedSource_tmp;
+    slp_profile.gar_init += now_seconds() - phase_start;
+    phase_start = now_seconds();
+    try_push_topK_step(K, maxScore, 0, topScores, topSteps);
+    slp_profile.gar_try_push += now_seconds() - phase_start;
 
     double max_denominator = denominator;
 
     while(!sourceScore_id.empty()){
+        slp_profile.gar_iterations++;
         unordered_map<int, double> node_affected;
         unordered_set <int> node_erased;
 
         double min_source_score = sourceScore_id.begin()->first;
         int min_source_node = sourceScore_id.begin()->second;
 
-        for (auto &xx: sourceMid[min_source_node]){
-            nodeSet.erase(xx);
+        vector<int> removed_mids_this_step;
+        auto source_mid_it = sourceMid.find(min_source_node);
+        if (source_mid_it != sourceMid.end()) {
+            removed_mids_this_step.reserve(source_mid_it->second.size());
+            for (auto &xx: source_mid_it->second){
+                nodeSet.erase(xx);
+                removed_mids_this_step.push_back(xx);
+            }
         }
+        removedSources.push_back(min_source_node);
+        removedMiddles.push_back(std::move(removed_mids_this_step));
 
         sourceScore_id.erase(sourceScore_id.begin());
         pickedSource_tmp.erase(min_source_node);
 
+        phase_start = now_seconds();
         update_mp(midSource, sourceMid, score_source, score_mid,
                   min_source_node, sum_weight, denominator,
                   node_affected, node_erased);
+        slp_profile.gar_update_mp += now_seconds() - phase_start;
 
+        phase_start = now_seconds();
         update_score_mp(sourceScore_id, id_sourceScore, node_affected, node_erased);
+        slp_profile.gar_update_score += now_seconds() - phase_start;
 
         newScore = (denominator? (double)sum_weight/denominator : 0.0);
 
         // 无论是否超过全局 max，都尝试放入 Top-K
-        try_push_topK(K, newScore, pickedSource_tmp, nodeSet, topScores, topSources, topMiddles);
+        phase_start = now_seconds();
+        try_push_topK_step(K, newScore, (int)removedSources.size(), topScores, topSteps);
+        slp_profile.gar_try_push += now_seconds() - phase_start;
 
         // 维护“最佳”（与原逻辑兼容）
         if(newScore > maxScore){
-            maxSet = nodeSet;
+            phase_start = now_seconds();
             max_numerator= sum_weight;
             max_denominator = denominator;
             maxScore = newScore;
-            pickedSource_best = pickedSource_tmp;
-            MaxScore_id = sourceScore_id;
+            slp_profile.gar_best_copy += now_seconds() - phase_start;
         }
     }
 
     GARResult res;
     res.bestScore = maxScore;
-    res.bestSources = pickedSource_best;
-    res.bestMiddles = maxSet;
     res.topScores = topScores;
-    res.topSources = topSources;
-    res.topMiddles = topMiddles;
+    for (int step : topSteps) {
+        res.topSources.push_back(reconstruct_sources_at_step(initialSources, removedSources, step));
+        res.topMiddles.push_back(reconstruct_middles_at_step(initialMiddles, removedMiddles, step));
+    }
+    if (!res.topSources.empty()) {
+        res.bestSources = res.topSources.front();
+        res.bestMiddles = res.topMiddles.front();
+    }
+    slp_profile.gar += now_seconds() - gar_start;
     return res;
 }
 
@@ -523,6 +573,7 @@ int main(int argc, char* argv[]) {
     int topK = parser.get<int>("topK");
 
 //    string filename = "/media/ling/ORICO/HNSN/ACM_MHNSN/ACM.txt";
+    double phase_start = now_seconds();
     ifstream infile(filename);
     if (!infile.is_open()) {
         cerr << "Error opening file: " << filename << endl;
@@ -573,6 +624,7 @@ int main(int argc, char* argv[]) {
     }
 
     infile.close();
+    slp_profile.read_input += now_seconds() - phase_start;
 
 
 //    cout<<"Now run GAR on "<<filename<<endl;
@@ -602,8 +654,10 @@ int main(int argc, char* argv[]) {
     for (int i = 0; i < nrLayers-1; ++i) {
         if (i == 0) {
             // === 第一层：直接用全图跑 GAR_topK ===
+            phase_start = now_seconds();
             edges_left2right_i = edges_left2right[i];
             edges_right2left_i = edges_right2left[i];
+            slp_profile.layer_copy += now_seconds() - phase_start;
 
 
             int leftLayerSize = edges_right2left_i.size();
@@ -620,13 +674,18 @@ int main(int argc, char* argv[]) {
                 solution_set.push_back(pre_picked_source);
                 solution_set.push_back(pre_picked_middle);
             } else {
+                phase_start = now_seconds();
                 int idSolution = -1;
                 for (int index = 0; index < (int)gres.topMiddles.size(); index++) {
+                    double build_start = now_seconds();
                     if (build_subgraph_from_candidate(gres.topMiddles[index], edges_left2right[i + 1], edges_right2left[i + 1], edges_left2right_i_plus_1, edges_right2left_i_plus_1)) {
+                        slp_profile.build_subgraph += now_seconds() - build_start;
                         idSolution = index;
                         break;
                     }
+                    slp_profile.build_subgraph += now_seconds() - build_start;
                 }
+                slp_profile.select_candidate += now_seconds() - phase_start;
 
                 if (idSolution == -1) {
                     cout << "No solution found" << endl;
@@ -643,7 +702,9 @@ int main(int argc, char* argv[]) {
 
         } else if (0< i and i < nrLayers-2) {
             // 第一层之后和最后一层之前
+            phase_start = now_seconds();
             build_subgraph_from_candidate(pre_picked_middle, edges_left2right[i], edges_right2left[i],edges_left2right_i,edges_right2left_i);
+            slp_profile.build_subgraph += now_seconds() - phase_start;
 
 
             int leftLayerSize = edges_left2right_i.size();
@@ -653,13 +714,18 @@ int main(int argc, char* argv[]) {
             GARResult gres = GAR_topK(leftLayerSize, rightLayerSize, weights[i], weights[i + 1], edges_left2right_i, edges_right2left_i, topK);
 
 
+            phase_start = now_seconds();
             int idSolution = -1;
             for (int index = 0; index < gres.topMiddles.size(); index++) {
+                double build_start = now_seconds();
                 if (build_subgraph_from_candidate(gres.topMiddles[index], edges_left2right[i + 1],edges_right2left[i + 1], edges_left2right_i_plus_1, edges_right2left_i_plus_1)) {
+                    slp_profile.build_subgraph += now_seconds() - build_start;
                     idSolution = index;
                     break;
                 }
+                slp_profile.build_subgraph += now_seconds() - build_start;
             }
+            slp_profile.select_candidate += now_seconds() - phase_start;
 
             if (idSolution == -1) {
                 cout << "No solution found" << endl;
@@ -669,12 +735,14 @@ int main(int argc, char* argv[]) {
                 picked_source = gres.topSources[idSolution];
                 picked_middle = gres.topMiddles[idSolution];
 
+                phase_start = now_seconds();
                 unordered_set<int> solution_tmp;
                 for (const auto &x: pre_picked_middle) {
                     if (picked_source.count(x))  // 查找操作 O(1)
                         solution_tmp.insert(x);
                 }
                 solution_set.push_back(solution_tmp);
+                slp_profile.intersect_solution += now_seconds() - phase_start;
 
                 pre_picked_source = picked_source;
                 pre_picked_middle = picked_middle;
@@ -688,7 +756,9 @@ int main(int argc, char* argv[]) {
         }else{
             //最后一层: 不需要验证后一层了
 
+            phase_start = now_seconds();
             build_subgraph_from_candidate(pre_picked_middle, edges_left2right[i], edges_right2left[i], edges_left2right_i, edges_right2left_i);
+            slp_profile.build_subgraph += now_seconds() - phase_start;
 
             int leftLayerSize = edges_left2right_i.size();
 
@@ -699,6 +769,7 @@ int main(int argc, char* argv[]) {
 
             picked_source = gres.bestSources;
             picked_middle = gres.bestMiddles;
+            phase_start = now_seconds();
             unordered_set<int> solution_tmp;
             for (const auto &x: pre_picked_middle) {
                 if (picked_source.count(x))  // 查找操作 O(1)
@@ -706,6 +777,7 @@ int main(int argc, char* argv[]) {
             }
             solution_set.push_back(solution_tmp);
             solution_set.push_back(picked_middle);
+            slp_profile.intersect_solution += now_seconds() - phase_start;
 
 
         }
@@ -714,24 +786,30 @@ int main(int argc, char* argv[]) {
     int L = (int)solution_set.size();
 
 // 前向可达
+    phase_start = now_seconds();
     vector<unordered_set<int>> fwd(L);
     for (int s : solution_set[0]) {
         if (!fwd[0].count(s))
             dfs_forward_iter(0, s, edges_left2right, solution_set, fwd);
     }
+    slp_profile.prune_forward += now_seconds() - phase_start;
 
 // 后向可达
+    phase_start = now_seconds();
     vector<unordered_set<int>> bwd(L);
     for (int t : solution_set[L-1]) {
         if (!bwd[L-1].count(t))
             dfs_backward_iter(L-1, t, edges_right2left, solution_set, bwd);
     }
+    slp_profile.prune_backward += now_seconds() - phase_start;
 
 // 取交集得到最终可达子图
+    phase_start = now_seconds();
     vector<unordered_set<int>> reachable(L);
     for (int i = 0; i < L; ++i) {
         for (int x : fwd[i]) if (bwd[i].count(x)) reachable[i].insert(x);
     }
+    slp_profile.prune_intersect += now_seconds() - phase_start;
     
 
     auto GAR_end = std::chrono::high_resolution_clock::now();
@@ -742,6 +820,7 @@ int main(int argc, char* argv[]) {
     double weight_sum = 0;
     set<pair<int,int>> DenoNDRS; // (layer, node) to avoid cross-layer index collisions
 
+    phase_start = now_seconds();
     int nrNodes = 0;
     for (int i = 0; i < nrLayers; ++i) {
         nrNodes += reachable[i].size();
@@ -762,10 +841,12 @@ int main(int argc, char* argv[]) {
     }
 
     score_DRS_NDRS = (double) weight_sum / DenoNDRS.size();
+    slp_profile.score += now_seconds() - phase_start;
 
     auto time = chrono::duration_cast<chrono::microseconds>(GAR_end - GAR_start).count()* 0.000001;
 
 
+    phase_start = now_seconds();
     std::ofstream ofs(Output);
 
     ofs << "ObjectiveValue: " << score_DRS_NDRS << '\n';
@@ -777,6 +858,30 @@ int main(int argc, char* argv[]) {
             ofs << i << ' ' << x << '\n';
 
         }
+    }
+
+    slp_profile.write_output += now_seconds() - phase_start;
+    if (slp_profile.enabled) {
+        std::cerr << "SLP_PROFILE NDRS"
+                  << " read_input=" << slp_profile.read_input
+                  << " layer_copy=" << slp_profile.layer_copy
+                  << " build_subgraph=" << slp_profile.build_subgraph
+                  << " select_candidate=" << slp_profile.select_candidate
+                  << " intersect_solution=" << slp_profile.intersect_solution
+                  << " prune_forward=" << slp_profile.prune_forward
+                  << " prune_backward=" << slp_profile.prune_backward
+                  << " prune_intersect=" << slp_profile.prune_intersect
+                  << " score=" << slp_profile.score
+                  << " write_output=" << slp_profile.write_output
+                  << " gar=" << slp_profile.gar
+                  << " gar_init=" << slp_profile.gar_init
+                  << " gar_try_push=" << slp_profile.gar_try_push
+                  << " gar_update_mp=" << slp_profile.gar_update_mp
+                  << " gar_update_score=" << slp_profile.gar_update_score
+                  << " gar_best_copy=" << slp_profile.gar_best_copy
+                  << " gar_calls=" << slp_profile.gar_calls
+                  << " gar_iterations=" << slp_profile.gar_iterations
+                  << std::endl;
     }
 
 

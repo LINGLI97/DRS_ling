@@ -1,0 +1,6 @@
+[2026-07-07T10:04:46+01:00] running SLPPDRS on erc-hpc-comp233
+[2026-07-07T10:12:15+01:00] running SLPNDRS on erc-hpc-comp233
+summary: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp/job_35467327/summary.csv
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"SLPPDRS","ok","180.545","447.709","1","7","448.45","227840","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp/job_35467327/SLPPDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp/job_35467327/SLPPDRS.stdout"
+"SLPNDRS","ok","96.0968","464.231","1","7","464.93","227840","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp/job_35467327/SLPNDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_e01000000_slp/job_35467327/SLPNDRS.stdout"

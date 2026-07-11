@@ -1,6 +1,42 @@
 #include "../include/singlePathDyn.h"
 #include <unordered_map>
 #include <unordered_set>
+#include <chrono>
+#include <cstdlib>
+
+static inline double dyn_now_seconds(){
+    return std::chrono::duration<double>(
+        std::chrono::high_resolution_clock::now().time_since_epoch()).count();
+}
+
+struct DynSinglePathProfile{
+    bool enabled = std::getenv("DRS_PROFILE_DYN_SINGLE_PATH") != nullptr;
+    double adjacency = 0.0;
+    double weights = 0.0;
+    double dp_init = 0.0;
+    double dp = 0.0;
+    double best_scan = 0.0;
+    double traceback = 0.0;
+    double solution = 0.0;
+};
+
+static void print_dyn_profile(const char* mode, const char* direction,
+                              const DynSinglePathProfile& profile,
+                              double total, int layers, size_t vertices){
+    if(!profile.enabled) return;
+    std::cerr << "DYN_SINGLE_PATH_PROFILE " << mode << ' ' << direction
+              << " total=" << total
+              << " adjacency=" << profile.adjacency
+              << " weights=" << profile.weights
+              << " dp_init=" << profile.dp_init
+              << " dp=" << profile.dp
+              << " best_scan=" << profile.best_scan
+              << " traceback=" << profile.traceback
+              << " solution=" << profile.solution
+              << " layers=" << layers
+              << " vertices=" << vertices
+              << std::endl;
+}
 
 struct InterValue{
     float sum_of_weights;
@@ -38,15 +74,22 @@ void create_adjacency_lists(const MPGraphInterface& mpGraph, MPArcList& forwardE
 
 
 SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
+    DynSinglePathProfile profile;
+    const double total_start = dyn_now_seconds();
+    double phase_start = dyn_now_seconds();
     MPArcList forwardEdges(mpGraph.getLayers());
     MPArcList backwardEdges(mpGraph.getLayers());
 
     create_adjacency_lists(mpGraph,forwardEdges,backwardEdges);
+    profile.adjacency += dyn_now_seconds() - phase_start;
 
     int nr_layers = mpGraph.getLayers();
     std::vector<int> eltsPerLayer;
+    size_t vertex_count = 0;
     for(int layer=0; layer<nr_layers; layer++)
         eltsPerLayer.push_back(mpGraph.getElementsInLayer(layer));
+    for(int elts : eltsPerLayer)
+        vertex_count += elts;
 
 
     struct FloatInt{
@@ -56,12 +99,14 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
 
 
     std::vector<std::vector<float>> weights(nr_layers);
+    phase_start = dyn_now_seconds();
     for(int layer=0; layer<nr_layers; layer++){
         weights[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++){
             weights[layer][x] = mpGraph.getValue({layer,x});
         }
     }
+    profile.weights += dyn_now_seconds() - phase_start;
 // dp[lay][y][z][nbs] Gives the best sum of weight of a path going through y at layer lay and z at layer lay+1
 // where the number of neighbors upto and including layer lay through this path is exactly nbs.
 // The last_node in the FloatInt is the node of this path in the lay-1'th layer.
@@ -73,13 +118,16 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
         dp[layer].resize(eltsPerLayer[layer]);
     }
 
+    phase_start = dyn_now_seconds();
     for(int z=0; z<eltsPerLayer[1]; z++){
         int nr_nbs = backwardEdges[1][z].size();
         for(int y : backwardEdges[1][z]){
             dp[0][y][z][nr_nbs] = {weights[0][y]+weights[1][z],-1};
         }
     }
+    profile.dp_init += dyn_now_seconds() - phase_start;
 
+    phase_start = dyn_now_seconds();
     for(int layer = 1; layer<nr_layers-1; layer++){
         for(int x=0; x<eltsPerLayer[layer-1]; x++){
             std::unordered_set<int> elts_two_layers_further;
@@ -119,12 +167,14 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.dp += dyn_now_seconds() - phase_start;
 
     float highest_path_value = 0;
     int best_x=-1;
     int best_y=-1;
     int best_z=-1;
     int remaining_nbs;
+    phase_start = dyn_now_seconds();
     for(int y = 0; y<eltsPerLayer[nr_layers-2]; y++){
         for(int z: forwardEdges[nr_layers-2][y]){
             auto zit = dp[nr_layers-2][y].find(z);
@@ -142,7 +192,10 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.best_scan += dyn_now_seconds() - phase_start;
     if(best_z==-1){
+        print_dyn_profile("serial", "NDRS", profile,
+                          dyn_now_seconds() - total_start, nr_layers, vertex_count);
         return {0,{},{}};
     }
 
@@ -152,6 +205,7 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
     int current_x = best_x;
     int current_y = best_y;
     int current_z = best_z;
+    phase_start = dyn_now_seconds();
     for(int layer=nr_layers-3; layer>0; layer--){
         std::vector<int>& nbs_from_left = forwardEdges[layer][current_x];
         std::vector<int>& nbs_from_right = backwardEdges[layer+2][current_z];
@@ -176,7 +230,9 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
         current_y = current_x;
         current_x = new_elt;
     }
+    profile.traceback += dyn_now_seconds() - phase_start;
     
+    phase_start = dyn_now_seconds();
     for(int layer=nr_layers-1; layer>=0; layer--){
         int current_node = sequence[nr_layers-1-layer];
         solution.picked_nodes.insert({layer,current_node});
@@ -191,21 +247,31 @@ SinglePathDynSol singlePathDynNbs(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.solution += dyn_now_seconds() - phase_start;
+    print_dyn_profile("serial", "NDRS", profile,
+                      dyn_now_seconds() - total_start, nr_layers, vertex_count);
     return solution;
 }
 
 
 
 SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
+    DynSinglePathProfile profile;
+    const double total_start = dyn_now_seconds();
+    double phase_start = dyn_now_seconds();
     MPArcList forwardEdges(mpGraph.getLayers());
     MPArcList backwardEdges(mpGraph.getLayers());
 
     create_adjacency_lists(mpGraph,forwardEdges,backwardEdges);
+    profile.adjacency += dyn_now_seconds() - phase_start;
 
     int nr_layers = mpGraph.getLayers();
     std::vector<int> eltsPerLayer;
+    size_t vertex_count = 0;
     for(int layer=0; layer<nr_layers; layer++)
         eltsPerLayer.push_back(mpGraph.getElementsInLayer(layer));
+    for(int elts : eltsPerLayer)
+        vertex_count += elts;
 
     struct FloatInt{
         float sum_of_weights;
@@ -213,12 +279,14 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
     };
 
     std::vector<std::vector<float>> weights(nr_layers);
+    phase_start = dyn_now_seconds();
     for(int layer=0; layer<nr_layers; layer++){
         weights[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++){
             weights[layer][x] = mpGraph.getValue({layer,x});
         }
     }
+    profile.weights += dyn_now_seconds() - phase_start;
 
 
 // The dp actually only needs nr_layers-1, but then we would have to add -1 each time
@@ -226,10 +294,13 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
     std::vector<std::vector<std::map<int,FloatInt>>> dp(nr_layers);
 
     dp[0].resize(eltsPerLayer[0]);
+    phase_start = dyn_now_seconds();
     for(int x=0; x<eltsPerLayer[0];x++){ 
         dp[0][x][1]={weights[0][x],0};
     }
+    profile.dp_init += dyn_now_seconds() - phase_start;
 
+    phase_start = dyn_now_seconds();
     for(int layer=1; layer<nr_layers; layer++){
         dp[layer].resize(eltsPerLayer[layer]);
         for(int x=0; x<eltsPerLayer[layer]; x++){
@@ -247,11 +318,13 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.dp += dyn_now_seconds() - phase_start;
 
     int best_last_element = -1;
     float best_weight = 0;
     int best_nr_nbs = 1;
 
+    phase_start = dyn_now_seconds();
     for(int x=0; x<eltsPerLayer[nr_layers-1]; x++){
         for(const auto& mapResult : dp[nr_layers-1][x]){
             float sum_of_weights_cand = mapResult.second.sum_of_weights;
@@ -263,8 +336,11 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
             }
         }
     }
+    profile.best_scan += dyn_now_seconds() - phase_start;
     SinglePathDynSol sol;
     if(best_last_element==-1){
+        print_dyn_profile("serial", "PDRS", profile,
+                          dyn_now_seconds() - total_start, nr_layers, vertex_count);
         return {0,{},{}};
     }
 
@@ -275,6 +351,7 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
 
     int current_element = best_last_element;
     int current_nr_nbs = best_nr_nbs;
+    phase_start = dyn_now_seconds();
     for(int layer = nr_layers-1; layer>0; layer--){
         for(int y:backwardEdges[layer][current_element]){
             sol.picked_neighbors.insert({layer-1,y});
@@ -284,5 +361,8 @@ SinglePathDynSol singlePathDyn1DirNbs(const MPGraphInterface& mpGraph){
         current_element = previous_node;
         sol.picked_nodes.insert({layer-1,current_element});
     }
+    profile.traceback += dyn_now_seconds() - phase_start;
+    print_dyn_profile("serial", "PDRS", profile,
+                      dyn_now_seconds() - total_start, nr_layers, vertex_count);
     return sol;
 }

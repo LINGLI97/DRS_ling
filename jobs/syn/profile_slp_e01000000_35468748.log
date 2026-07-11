@@ -1,0 +1,2 @@
+[2026-07-07T11:00:26+01:00] running SLPPDRS on erc-hpc-comp233
+[2026-07-07T11:01:18.557] error: *** JOB 35468748 ON erc-hpc-comp233 CANCELLED AT 2026-07-07T11:01:18 DUE to SIGNAL Terminated ***

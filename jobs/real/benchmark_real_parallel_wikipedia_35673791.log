@@ -1,0 +1,8 @@
+[2026-07-10T08:58:11+01:00] dataset=Wikipedia_Clickstream node=erc-hpc-comp209 cpus=32 input=/scratch/prj/proj_loukides/ling/DRS_ling/datasets/Wikipedia_Clickstream/processed/clickstream_k5_knb_clicks_ndrs_local.txt
+[2026-07-10T08:58:11+01:00] Wikipedia_Clickstream dynSinglePathPDRSParallel
+[2026-07-10T08:58:16+01:00] Wikipedia_Clickstream dynSinglePathNDRSParallel
+[2026-07-10T08:58:28+01:00] Wikipedia_Clickstream greedySinglePathsPDRSParallel
+[2026-07-10T08:58:33+01:00] Wikipedia_Clickstream greedySinglePathsNDRSParallel
+[2026-07-10T08:58:43+01:00] Wikipedia_Clickstream greedyPeelingPDRSParallel
+[2026-07-10T09:17:07+01:00] Wikipedia_Clickstream greedyPeelingNDRSParallel
+[2026-07-10T09:52:25.164] error: *** JOB 35673791 ON erc-hpc-comp209 CANCELLED AT 2026-07-10T09:52:25 DUE to SIGNAL Terminated ***

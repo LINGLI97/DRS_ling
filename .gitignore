@@ -1,5 +1,5 @@
 # Build artifacts
-build/
+#build/
 
 # Overleaf and local test scratch (not to be pushed)
 overleaf/
@@ -34,4 +34,10 @@ gurobi.env
 .idea/
 DRS_paper/
 HNSN_code/
+data/graphs/varyEdges/
+data/graphs/varyLayers/
+data/graphs/varyNodes/
+
+
+
 HNSN_paper/

@@ -1,0 +1,3 @@
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"greedyPeelingNDRS","ok","270.709","39.2076","1","151451","39.58","609700","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465499/greedyPeelingNDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465499/greedyPeelingNDRS.stdout"
+"greedyPeelingNDRSParallel","ok","270.709","22.7687","1","151451","23.30","679332","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465499/greedyPeelingNDRSParallel.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_profile/job_35465499/greedyPeelingNDRSParallel.stdout"

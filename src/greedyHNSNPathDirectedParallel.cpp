@@ -5,6 +5,8 @@
 #include <vector>
 #include <set>
 #include <unordered_set>
+#include <chrono>
+#include <cstdlib>
 
 // Thread-local version of implicationDFS: uses per-thread scratch buffers instead of
 // the shared vars._fwd_count / vars._bwd_count buffers.  Required for the parallel
@@ -158,13 +160,33 @@ static GreedyAlgorithmVariables greedyInitializeParallel(
 // Parallel greedy algorithm: same logic as greedyAlgorithm but uses
 // greedyInitializeParallel and update_nb_sets_parallel for the DFS phases.
 static GreedySolution greedyAlgorithmParallel(GreedyGraph graph, std::vector<float>& accNeighborValues){
+    const bool profile = std::getenv("DRS_PROFILE_GREEDY") != nullptr;
+    const auto profile_start = std::chrono::steady_clock::now();
+    double init_seconds = 0;
+    double collect_seconds = 0;
+    double remove_seconds = 0;
+    double update_seconds = 0;
+    long long iterations = 0;
+    long long removed_nodes_total = 0;
+    long long affected_nbs_total = 0;
+
+    auto init_start = std::chrono::steady_clock::now();
     GreedyAlgorithmVariables vars = greedyInitializeParallel(graph, accNeighborValues);
+    if(profile)
+        init_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - init_start).count();
 
     float max_value = vars.sum_of_nodes / vars.current_nb_set.size();
-    std::set<Vertex> best_neighbor_set = vars.current_nb_set;
-    std::set<Vertex> best_node_set = vars.current_node_set;
+    const std::set<Vertex> initial_neighbor_set = vars.current_nb_set;
+    const std::set<Vertex> initial_node_set = vars.current_node_set;
+    std::vector<Vertex> removed_neighbors_order;
+    std::vector<Vertex> removed_nodes_order;
+    removed_neighbors_order.reserve(vars.current_nb_set.size());
+    removed_nodes_order.reserve(vars.current_node_set.size());
+    size_t best_removed_neighbors = 0;
+    size_t best_removed_nodes = 0;
 
     while(vars.current_nb_set.size() > 1){
+        iterations++;
         std::pair<float,Vertex> chosen_pair = *vars.nb_values_set.begin();
         Vertex chosen_nb = chosen_pair.second;
         vars.acc_neighbor_values[chosen_nb] += vars.nb_values_map[chosen_nb];
@@ -172,8 +194,12 @@ static GreedySolution greedyAlgorithmParallel(GreedyGraph graph, std::vector<flo
         vars.current_nb_set.erase(chosen_nb);
 
         // Collect affected neighbors BEFORE removal.
+        auto collect_start = std::chrono::steady_clock::now();
         std::unordered_set<Vertex> affected_nbs;
         const auto will_remove = graph.nb_to_nodes[chosen_nb];
+        removed_nodes_total += will_remove.size();
+        removed_neighbors_order.push_back(chosen_nb);
+        removed_nodes_order.insert(removed_nodes_order.end(), will_remove.begin(), will_remove.end());
         for(Vertex r : will_remove){
             for(Vertex nb : graph.node_to_nbs[r])
                 if(nb != chosen_nb) affected_nbs.insert(nb);
@@ -194,18 +220,48 @@ static GreedySolution greedyAlgorithmParallel(GreedyGraph graph, std::vector<flo
                 }
             }
         }
+        affected_nbs_total += affected_nbs.size();
+        if(profile)
+            collect_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - collect_start).count();
 
+        auto remove_start = std::chrono::steady_clock::now();
         removeNeighbor(chosen_nb, graph, vars);
+        if(profile)
+            remove_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - remove_start).count();
+
+        auto update_start = std::chrono::steady_clock::now();
         update_nb_sets_parallel(graph, vars, affected_nbs);
+        if(profile)
+            update_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - update_start).count();
 
         if(vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
-            best_neighbor_set = vars.current_nb_set;
-            best_node_set = vars.current_node_set;
             max_value = vars.sum_of_nodes / vars.current_nb_set.size();
+            best_removed_neighbors = removed_neighbors_order.size();
+            best_removed_nodes = removed_nodes_order.size();
         }
     }
 
     accNeighborValues = vars.acc_neighbor_values;
+    std::set<Vertex> best_neighbor_set = initial_neighbor_set;
+    for(size_t i = 0; i < best_removed_neighbors; i++)
+        best_neighbor_set.erase(removed_neighbors_order[i]);
+    std::set<Vertex> best_node_set = initial_node_set;
+    for(size_t i = 0; i < best_removed_nodes; i++)
+        best_node_set.erase(removed_nodes_order[i]);
+    if(profile){
+        double total_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - profile_start).count();
+        std::cerr << "GREEDY_PROFILE parallel"
+                  << " total=" << total_seconds
+                  << " init=" << init_seconds
+                  << " collect_affected=" << collect_seconds
+                  << " remove=" << remove_seconds
+                  << " update_nb_sets=" << update_seconds
+                  << " other=" << (total_seconds - init_seconds - collect_seconds - remove_seconds - update_seconds)
+                  << " iterations=" << iterations
+                  << " removed_nodes_total=" << removed_nodes_total
+                  << " affected_nbs_total=" << affected_nbs_total
+                  << std::endl;
+    }
     return {max_value, best_node_set, best_neighbor_set};
 }
 

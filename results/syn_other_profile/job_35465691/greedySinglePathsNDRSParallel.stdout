@@ -1,0 +1,1 @@
+GREEDY_PATHS_PROFILE parallel NDRS total=1.43233 init=0.120869 dp=1.05117 next_path=0.0457778 update_graph=4.1917e-05 best_copy=1.288e-06 other=0.214471 iterations=2

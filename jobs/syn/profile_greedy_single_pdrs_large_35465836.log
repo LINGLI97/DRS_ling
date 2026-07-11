@@ -1,0 +1,6 @@
+[2026-07-07T09:19:49+01:00] running greedySinglePathsPDRS on erc-hpc-comp233
+[2026-07-07T09:19:50+01:00] running greedySinglePathsPDRSParallel on erc-hpc-comp233
+summary: /scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_single_pdrs_profile/job_35465836/summary.csv
+executable,status,objective,time_elapsed,completed_before_max_time,nr_nodes,wall_seconds,max_rss_kb,output_file,stdout_file
+"greedySinglePathsPDRS","ok","534.714","0.371087","1","5","0.80","177664","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_single_pdrs_profile/job_35465836/greedySinglePathsPDRS.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_single_pdrs_profile/job_35465836/greedySinglePathsPDRS.stdout"
+"greedySinglePathsPDRSParallel","ok","534.714","0.371461","1","5","0.68","177664","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_single_pdrs_profile/job_35465836/greedySinglePathsPDRSParallel.out","/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_greedy_single_pdrs_profile/job_35465836/greedySinglePathsPDRSParallel.stdout"

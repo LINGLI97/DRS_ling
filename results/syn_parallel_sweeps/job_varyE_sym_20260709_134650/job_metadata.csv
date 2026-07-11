@@ -1,0 +1,9 @@
+job_id,varyE_sym_20260709_134650
+node,erc-hpc-comp001
+cpus_per_task,32
+omp_num_threads,32
+per_exe_timeout,1800
+graph_root,/scratch/prj/proj_loukides/ling/DRS_ling/data/graphs
+result_root,/scratch/prj/proj_loukides/ling/DRS_ling/results/syn_parallel_sweeps/job_varyE_sym_20260709_134650
+git_branch,optimize-parallel-dp
+git_commit,90f0697

@@ -1,0 +1,10 @@
+job_id,35468302
+node,erc-hpc-comp233
+cpus_per_task,32
+omp_num_threads,32
+input,/scratch/prj/proj_loukides/ling/DRS_ling/datasets/syn/varyEdges/graph_E01000000.txt
+graph_layers,5
+graph_nodes,200000
+graph_edges,1000000
+git_branch,optimize-parallel-dp
+git_commit,c22631e

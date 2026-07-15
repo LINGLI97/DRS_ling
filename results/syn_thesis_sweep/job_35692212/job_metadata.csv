@@ -1,0 +1,9 @@
+job_id,35692212
+node,erc-hpc-vm-217ufs
+cpus_per_task,32
+omp_num_threads,32
+per_exe_timeout,900
+graph_root,/cephfs/volumes/hpc_data_prj/proj_loukides/bde7318a-93a3-4cd6-90a4-9007857ac4ea/ling/DRS_ling/datasets/syn
+result_root,/cephfs/volumes/hpc_data_prj/proj_loukides/bde7318a-93a3-4cd6-90a4-9007857ac4ea/ling/DRS_ling/results/syn_thesis_sweep/job_35692212
+git_branch,optimize-parallel-dp
+git_commit,e81ff22

@@ -1,0 +1,8 @@
+mkdir: cannot create directory ‘/var/lib/slurm/results’: Permission denied
+/var/lib/slurm/slurmd/job35691552/slurm_script: line 59: /var/lib/slurm/results/syn_thesis_sweep/job_35691552/job_metadata.csv: No such file or directory
+/var/lib/slurm/slurmd/job35691552/slurm_script: line 61: /var/lib/slurm/results/syn_thesis_sweep/job_35691552/summary.csv: No such file or directory
+find: ‘/var/lib/slurm/datasets/syn/varyV’: No such file or directory
+find: ‘/var/lib/slurm/datasets/syn/varyE’: No such file or directory
+find: ‘/var/lib/slurm/datasets/syn/varyK’: No such file or directory
+[2026-07-11T14:18:16+01:00] datasets: 0
+summary: /var/lib/slurm/results/syn_thesis_sweep/job_35691552/summary.csv

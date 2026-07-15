@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1256" height="612" viewBox="0 0 1256 612">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#5B6472" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="628.0" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">Patents: citation-chain subgraph</text>
+<text x="628.0" y="56" text-anchor="middle" font-size="13" fill="#5B6472">Each layer has at least 3 real mapped nodes</text>
+<text x="163.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Patent L0</text>
+<text x="473.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Patent L1</text>
+<text x="783.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Patent L2</text>
+<text x="1093.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Patent L3</text>
+<line x1="278" y1="138.0" x2="358" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="264.0" x2="358" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="390.0" x2="358" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="138.0" x2="668" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="264.0" x2="668" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="390.0" x2="668" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="138.0" x2="978" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="264.0" x2="978" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="390.0" x2="978" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<rect x="48" y="92.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">patent 3813316</text>
+<text x="163.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">year 1974 cat 3</text>
+<text x="163.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">cit 15 w 2.772589</text>
+<text x="56" y="108.0" font-size="10" fill="#6B7280">L0:189588</text>
+<rect x="48" y="218.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">patent 4309756</text>
+<text x="163.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">year 1982 cat 2</text>
+<text x="163.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">cit 19 w 2.995732</text>
+<text x="56" y="234.0" font-size="10" fill="#6B7280">L0:203884</text>
+<rect x="48" y="344.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">patent 4343993</text>
+<text x="163.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">year 1982 cat 4</text>
+<text x="163.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">cit 134 w 4.905275</text>
+<text x="56" y="360.0" font-size="10" fill="#6B7280">L0:204083</text>
+<rect x="358" y="92.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">patent 4237224</text>
+<text x="473.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">year 1980 cat 3</text>
+<text x="473.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">cit 200 w 5.303305</text>
+<text x="366" y="108.0" font-size="10" fill="#6B7280">L1:195413</text>
+<rect x="358" y="218.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">patent 4558413</text>
+<text x="473.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">year 1985 cat 2</text>
+<text x="473.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">cit 267 w 5.590987</text>
+<text x="366" y="234.0" font-size="10" fill="#6B7280">L1:342397</text>
+<rect x="358" y="344.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">patent 4618767</text>
+<text x="473.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">year 1986 cat 4</text>
+<text x="473.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">cit 27 w 3.332205</text>
+<text x="366" y="360.0" font-size="10" fill="#6B7280">L1:367106</text>
+<rect x="668" y="92.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">patent 4419446</text>
+<text x="783.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">year 1983 cat 3</text>
+<text x="783.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">cit 54 w 4.007333</text>
+<text x="676" y="108.0" font-size="10" fill="#6B7280">L2:19272</text>
+<rect x="668" y="218.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">patent 4823004</text>
+<text x="783.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">year 1989 cat 4</text>
+<text x="783.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">cit 34 w 3.555348</text>
+<text x="676" y="234.0" font-size="10" fill="#6B7280">L2:76281</text>
+<rect x="668" y="344.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">patent 4887204</text>
+<text x="783.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">year 1989 cat 2</text>
+<text x="783.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">cit 87 w 4.477337</text>
+<text x="676" y="360.0" font-size="10" fill="#6B7280">L2:88293</text>
+<rect x="978" y="92.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">patent 4727028</text>
+<text x="1093.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">year 1988 cat 3</text>
+<text x="1093.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">cit 44 w 3.806662</text>
+<text x="986" y="108.0" font-size="10" fill="#6B7280">L3:5053</text>
+<rect x="978" y="218.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">patent 4935634</text>
+<text x="1093.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">year 1990 cat 4</text>
+<text x="1093.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">cit 53 w 3.988984</text>
+<text x="986" y="234.0" font-size="10" fill="#6B7280">L3:9890</text>
+<rect x="978" y="344.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">patent 5218697</text>
+<text x="1093.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">year 1993 cat 2</text>
+<text x="1093.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">cit 30 w 3.433987</text>
+<text x="986" y="360.0" font-size="10" fill="#6B7280">L3:19395</text>
+</svg>

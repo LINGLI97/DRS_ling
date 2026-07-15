@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1566" height="1494" viewBox="0 0 1566 1494">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#5B6472" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="783.0" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">Wikipedia Clickstream: connected interpretable navigation subgraph</text>
+<text x="783.0" y="56" text-anchor="middle" font-size="13" fill="#5B6472">Each layer has at least 3 real mapped nodes</text>
+<text x="163.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Page L0</text>
+<text x="473.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Page L1</text>
+<text x="783.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Page L2</text>
+<text x="1093.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Page L3</text>
+<text x="1403.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Page L4</text>
+<line x1="278" y1="579.0" x2="358" y2="579.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="705.0" x2="358" y2="831.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="831.0" x2="358" y2="705.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="579.0" x2="668" y2="579.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="579.0" x2="668" y2="705.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="579.0" x2="668" y2="831.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="705.0" x2="668" y2="705.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="831.0" x2="668" y2="831.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="579.0" x2="978" y2="768.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="705.0" x2="978" y2="516.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="705.0" x2="978" y2="642.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="705.0" x2="978" y2="768.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="705.0" x2="978" y2="894.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="831.0" x2="978" y2="642.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="516.0" x2="1288" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="516.0" x2="1288" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="642.0" x2="1288" y2="1020.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="642.0" x2="1288" y2="1146.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="642.0" x2="1288" y2="1272.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="768.0" x2="1288" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="768.0" x2="1288" y2="516.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="768.0" x2="1288" y2="894.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="894.0" x2="1288" y2="642.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="1208" y1="894.0" x2="1288" y2="768.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<rect x="48" y="533.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="576.4" text-anchor="middle" font-size="12" fill="#172033">EPL</text>
+<text x="163.0" y="590.2" text-anchor="middle" font-size="12" fill="#172033">strength 2125</text>
+<text x="56" y="549.0" font-size="10" fill="#6B7280">L0:24780</text>
+<rect x="48" y="659.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="702.4" text-anchor="middle" font-size="12" fill="#172033">Europa_Cup</text>
+<text x="163.0" y="716.2" text-anchor="middle" font-size="12" fill="#172033">strength 155</text>
+<text x="56" y="675.0" font-size="10" fill="#6B7280">L0:26935</text>
+<rect x="48" y="785.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="828.4" text-anchor="middle" font-size="12" fill="#172033">European_Champions_Cup</text>
+<text x="163.0" y="842.2" text-anchor="middle" font-size="12" fill="#172033">strength 75</text>
+<text x="56" y="801.0" font-size="10" fill="#6B7280">L0:26945</text>
+<rect x="358" y="533.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="576.4" text-anchor="middle" font-size="12" fill="#172033">Premier_League</text>
+<text x="473.0" y="590.2" text-anchor="middle" font-size="12" fill="#172033">strength 861726</text>
+<text x="366" y="549.0" font-size="10" fill="#6B7280">L1:120704</text>
+<rect x="358" y="659.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="702.4" text-anchor="middle" font-size="12" fill="#172033">UEFA_Champions_League</text>
+<text x="473.0" y="716.2" text-anchor="middle" font-size="12" fill="#172033">strength 848441</text>
+<text x="366" y="675.0" font-size="10" fill="#6B7280">L1:155822</text>
+<rect x="358" y="785.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="828.4" text-anchor="middle" font-size="12" fill="#172033">UEFA_Europa_League</text>
+<text x="473.0" y="842.2" text-anchor="middle" font-size="12" fill="#172033">strength 371870</text>
+<text x="366" y="801.0" font-size="10" fill="#6B7280">L1:155833</text>
+<rect x="668" y="533.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="576.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_Premier_League</text>
+<text x="783.0" y="590.2" text-anchor="middle" font-size="12" fill="#172033">strength 1117704</text>
+<text x="676" y="549.0" font-size="10" fill="#6B7280">L2:51634</text>
+<rect x="668" y="659.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="702.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Champions_League</text>
+<text x="783.0" y="716.2" text-anchor="middle" font-size="12" fill="#172033">strength 814078</text>
+<text x="676" y="675.0" font-size="10" fill="#6B7280">L2:51827</text>
+<rect x="668" y="785.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="828.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Europa_League</text>
+<text x="783.0" y="842.2" text-anchor="middle" font-size="12" fill="#172033">strength 363008</text>
+<text x="676" y="801.0" font-size="10" fill="#6B7280">L2:51835</text>
+<rect x="978" y="470.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="513.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_European_Aquatics_Women&#x27;s_Champions_League</text>
+<text x="1093.0" y="527.2" text-anchor="middle" font-size="12" fill="#172033">strength 1564</text>
+<text x="986" y="486.0" font-size="10" fill="#6B7280">L3:47334</text>
+<rect x="978" y="596.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="639.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Futsal_Champions_League</text>
+<text x="1093.0" y="653.2" text-anchor="middle" font-size="12" fill="#172033">strength 7431</text>
+<text x="986" y="612.0" font-size="10" fill="#6B7280">L3:47767</text>
+<rect x="978" y="722.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="765.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Youth_League</text>
+<text x="1093.0" y="779.2" text-anchor="middle" font-size="12" fill="#172033">strength 10623</text>
+<text x="986" y="738.0" font-size="10" fill="#6B7280">L3:47772</text>
+<rect x="978" y="848.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="891.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_Women&#x27;s_EHF_European_League</text>
+<text x="1093.0" y="905.2" text-anchor="middle" font-size="12" fill="#172033">strength 2611</text>
+<text x="986" y="864.0" font-size="10" fill="#6B7280">L3:47833</text>
+<rect x="1288" y="92.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="135.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_European_Aquatics_Women&#x27;s_Champions_League_group_stage</text>
+<text x="1403.0" y="149.2" text-anchor="middle" font-size="12" fill="#172033">strength 12</text>
+<text x="1296" y="108.0" font-size="10" fill="#6B7280">L4:19074</text>
+<rect x="1288" y="218.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="261.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_European_Aquatics_Women&#x27;s_Champions_League_quarterfinals</text>
+<text x="1403.0" y="275.2" text-anchor="middle" font-size="12" fill="#172033">strength 217</text>
+<text x="1296" y="234.0" font-size="10" fill="#6B7280">L4:19075</text>
+<rect x="1288" y="344.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="387.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Youth_League_Domestic_Champions_Path</text>
+<text x="1403.0" y="401.2" text-anchor="middle" font-size="12" fill="#172033">strength 219</text>
+<text x="1296" y="360.0" font-size="10" fill="#6B7280">L4:19164</text>
+<rect x="1288" y="470.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="513.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_UEFA_Youth_League_league_phase</text>
+<text x="1403.0" y="527.2" text-anchor="middle" font-size="12" fill="#172033">strength 194</text>
+<text x="1296" y="486.0" font-size="10" fill="#6B7280">L4:19165</text>
+<rect x="1288" y="596.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="639.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_Women&#x27;s_EHF_European_League_group_stage</text>
+<text x="1403.0" y="653.2" text-anchor="middle" font-size="12" fill="#172033">strength 25</text>
+<text x="1296" y="612.0" font-size="10" fill="#6B7280">L4:19172</text>
+<rect x="1288" y="722.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="765.4" text-anchor="middle" font-size="12" fill="#172033">2025–26_Women&#x27;s_EHF_European_League_qualification_round</text>
+<text x="1403.0" y="779.2" text-anchor="middle" font-size="12" fill="#172033">strength 19</text>
+<text x="1296" y="738.0" font-size="10" fill="#6B7280">L4:19173</text>
+<rect x="1288" y="848.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="891.4" text-anchor="middle" font-size="12" fill="#172033">AZ_Youth_Academy</text>
+<text x="1403.0" y="905.2" text-anchor="middle" font-size="12" fill="#172033">strength 12</text>
+<text x="1296" y="864.0" font-size="10" fill="#6B7280">L4:22164</text>
+<rect x="1288" y="974.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="1017.4" text-anchor="middle" font-size="12" fill="#172033">Kyiv_Futsal</text>
+<text x="1403.0" y="1031.2" text-anchor="middle" font-size="12" fill="#172033">strength 24</text>
+<text x="1296" y="990.0" font-size="10" fill="#6B7280">L4:131158</text>
+<rect x="1288" y="1100.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="1143.4" text-anchor="middle" font-size="12" fill="#172033">Luxol_St_Andrews_Futsal_Club</text>
+<text x="1403.0" y="1157.2" text-anchor="middle" font-size="12" fill="#172033">strength 35</text>
+<text x="1296" y="1116.0" font-size="10" fill="#6B7280">L4:147622</text>
+<rect x="1288" y="1226.0" width="230" height="92" rx="7" fill="#FDECEC" stroke="#B84A4A" stroke-width="1.5" />
+<text x="1403.0" y="1269.4" text-anchor="middle" font-size="12" fill="#172033">RSC_Anderlecht_Futsal</text>
+<text x="1403.0" y="1283.2" text-anchor="middle" font-size="12" fill="#172033">strength 50</text>
+<text x="1296" y="1242.0" font-size="10" fill="#6B7280">L4:188305</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1256" height="612" viewBox="0 0 1256 612">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#5B6472" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="628.0" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">DBLP: topic-author-paper-venue subgraph</text>
+<text x="628.0" y="56" text-anchor="middle" font-size="13" fill="#5B6472">Each layer has at least 3 real mapped nodes</text>
+<text x="163.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Topic</text>
+<text x="473.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Author</text>
+<text x="783.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Paper</text>
+<text x="1093.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Venue</text>
+<line x1="278" y1="390.0" x2="358" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="390.0" x2="668" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="138.0" x2="978" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="264.0" x2="358" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="264.0" x2="668" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="390.0" x2="978" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="138.0" x2="358" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="138.0" x2="668" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="264.0" x2="978" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<rect x="48" y="92.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">topic</text>
+<text x="163.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">manufacturing process</text>
+<text x="163.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">w 1232.0</text>
+<text x="56" y="108.0" font-size="10" fill="#6B7280">L0:5699</text>
+<rect x="48" y="218.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">topic</text>
+<text x="163.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">multimedia learning</text>
+<text x="163.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">w 1084.0</text>
+<text x="56" y="234.0" font-size="10" fill="#6B7280">L0:6392</text>
+<rect x="48" y="344.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">topic</text>
+<text x="163.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">optimization problem</text>
+<text x="163.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">w 10795.0</text>
+<text x="56" y="360.0" font-size="10" fill="#6B7280">L0:7034</text>
+<rect x="358" y="92.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">author</text>
+<text x="473.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">Johanna Daily</text>
+<text x="473.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">w 76.0</text>
+<text x="366" y="108.0" font-size="10" fill="#6B7280">L1:22538</text>
+<rect x="358" y="218.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">author</text>
+<text x="473.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">Sylvain Sardy</text>
+<text x="473.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">w 541.0</text>
+<text x="366" y="234.0" font-size="10" fill="#6B7280">L1:179065</text>
+<rect x="358" y="344.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">author</text>
+<text x="473.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">Dennis Ommen</text>
+<text x="473.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">w 48.0</text>
+<text x="366" y="360.0" font-size="10" fill="#6B7280">L1:588382</text>
+<rect x="668" y="92.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">paper</text>
+<text x="783.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">53e9a6bbb7...fed15f</text>
+<text x="783.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">w 4.0</text>
+<text x="676" y="108.0" font-size="10" fill="#6B7280">L2:1478699</text>
+<rect x="668" y="218.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">paper</text>
+<text x="783.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">5550417745...b3b87a</text>
+<text x="783.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">w 4.700439718141092</text>
+<text x="676" y="234.0" font-size="10" fill="#6B7280">L2:2234832</text>
+<rect x="668" y="344.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">paper</text>
+<text x="783.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">5a73cb7417...35a483</text>
+<text x="783.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">w 4.700439718141092</text>
+<text x="676" y="360.0" font-size="10" fill="#6B7280">L2:3431809</text>
+<rect x="978" y="92.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">venue</text>
+<text x="1093.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">CogRobKR</text>
+<text x="1093.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">w 4.0</text>
+<text x="986" y="108.0" font-size="10" fill="#6B7280">L3:46579</text>
+<rect x="978" y="218.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="235.0" text-anchor="middle" font-size="12" fill="#172033">venue</text>
+<text x="1093.0" y="248.8" text-anchor="middle" font-size="12" fill="#172033">dgo &#x27;17 Proceedings of the</text>
+<text x="1093.0" y="262.6" text-anchor="middle" font-size="12" fill="#172033">18th Annual International</text>
+<text x="1093.0" y="276.4" text-anchor="middle" font-size="12" fill="#172033">Conference on Digital</text>
+<text x="1093.0" y="290.2" text-anchor="middle" font-size="12" fill="#172033">Government Research</text>
+<text x="1093.0" y="304.0" text-anchor="middle" font-size="12" fill="#172033">w 19.0</text>
+<text x="986" y="234.0" font-size="10" fill="#6B7280">L3:152458</text>
+<rect x="978" y="344.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">venue</text>
+<text x="1093.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">emnlp 2022</text>
+<text x="1093.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">w 2.0</text>
+<text x="986" y="360.0" font-size="10" fill="#6B7280">L3:152573</text>
+</svg>

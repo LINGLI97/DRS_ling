@@ -249,6 +249,47 @@ void genVaryRecipe(unsigned int seed){
     std::cout << "Generated 15 graphs in " << folder << "\n";
 }
 
+// ===== thesis-motivated sweeps: reproduce the qualitative regimes results.tex
+// discusses (varAll-fixed-E node sweep -> density drops as |V| grows so DSP
+// should catch up to GP; varAll-fixed-V edge sweep -> density rises so GP/GSP
+// should diverge and quality should converge; varAll-fixed-V,E layer sweep ->
+// wide k range to see GP flatten / DSP sublinear / GSP get erratic at high k).
+// Written to datasets/syn/{varyV,varyE,varyK} using default (non-skewed)
+// weights, matching the thesis's w1 = Bernoulli(0.5) * Uniform(0, maxWeight).
+void genVaryV(unsigned int seed){
+    const std::string folder = "datasets/syn/varyV";
+    int k = 5; long long E = 2000000;      // fixed |E|, so |E|/|V| (density) drops as V grows
+    std::vector<long long> Vs = {50000, 100000, 200000, 300000, 400000, 600000, 800000, 1000000};
+    auto wf = coinUniformWeight(1024, 0.50f);
+    for(long long V : Vs){
+        std::string name = "graph_V" + padNum(V, 7);
+        storeNamed(genGraphReachable((int)V, k, 5, E, wf, seed + 10000 + (unsigned)V), seed + 10000 + (unsigned)V, folder, name);
+    }
+    std::cout << "Generated " << Vs.size() << " graphs in " << folder << "\n";
+}
+void genVaryE(unsigned int seed){
+    const std::string folder = "datasets/syn/varyE";
+    int V = 200000, k = 5;                 // fixed |V|, so |E|/|V| (density) rises as E grows
+    std::vector<long long> Es = {250000, 500000, 1000000, 2000000, 4000000, 6000000, 8000000, 12000000};
+    auto wf = coinUniformWeight(1024, 0.50f);
+    for(long long E : Es){
+        std::string name = "graph_E" + padNum(E, 8);
+        storeNamed(genGraphReachable(V, k, 5, E, wf, seed + 20000 + (unsigned)E), seed + 20000 + (unsigned)E, folder, name);
+    }
+    std::cout << "Generated " << Es.size() << " graphs in " << folder << "\n";
+}
+void genVaryK(unsigned int seed){
+    const std::string folder = "datasets/syn/varyK";
+    int V = 300000; long long E = 3000000; // fixed |V|,|E|; only layer count k changes
+    std::vector<int> ks = {3,5,7,9,11,13,16,20,25};
+    auto wf = coinUniformWeight(1024, 0.50f);
+    for(int kk : ks){
+        std::string name = "graph_k" + std::to_string(kk);
+        storeNamed(genGraphReachable(V, kk, 5, E, wf, seed + 30000 + kk), seed + 30000 + kk, folder, name);
+    }
+    std::cout << "Generated " << ks.size() << " graphs in " << folder << "\n";
+}
+
 int main(int argc, char** argv){
     std::string mode = argc > 1 ? argv[1] : "test";
     unsigned int seed = 42;
@@ -258,6 +299,7 @@ int main(int argc, char** argv){
     else if(mode == "fastgood") genFastGoodCandidates(seed);
     else if(mode == "sparseheavy") genSparseHeavyCandidates(seed);
     else if(mode == "varyrecipe") genVaryRecipe(seed);
+    else if(mode == "thesis"){ genVaryV(seed); genVaryE(seed); genVaryK(seed); }
     else {
         std::cout << "[test] 生成小图并验证可达性:\n";
         auto wf = coinUniformWeight(1024, 0.50f);

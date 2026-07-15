@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="946" height="612" viewBox="0 0 946 612">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#5B6472" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="473.0" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">CFD: cross-bank money-flow subgraph</text>
+<text x="473.0" y="56" text-anchor="middle" font-size="13" fill="#5B6472">Each layer has at least 3 real mapped nodes</text>
+<text x="163.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">External source U</text>
+<text x="473.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Bank account V</text>
+<text x="783.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">External target W</text>
+<line x1="278" y1="138.0" x2="358" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="264.0" x2="358" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="390.0" x2="358" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="138.0" x2="668" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="264.0" x2="668" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="390.0" x2="668" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<rect x="48" y="92.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="142.0" text-anchor="middle" font-size="12" fill="#172033">U:1143481</text>
+<text x="56" y="108.0" font-size="10" fill="#6B7280">L0:7349</text>
+<rect x="48" y="218.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="268.0" text-anchor="middle" font-size="12" fill="#172033">U:1144882</text>
+<text x="56" y="234.0" font-size="10" fill="#6B7280">L0:7417</text>
+<rect x="48" y="344.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="394.0" text-anchor="middle" font-size="12" fill="#172033">U:265279</text>
+<text x="56" y="360.0" font-size="10" fill="#6B7280">L0:19888</text>
+<rect x="358" y="92.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">account 906</text>
+<text x="473.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">in 40332.0 out 17920.0</text>
+<text x="473.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">w 0.444312 status -</text>
+<text x="366" y="108.0" font-size="10" fill="#6B7280">L1:315</text>
+<rect x="358" y="218.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">account 3911</text>
+<text x="473.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">in 35040.0 out 15568.0</text>
+<text x="473.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">w 0.444292 status -</text>
+<text x="366" y="234.0" font-size="10" fill="#6B7280">L1:1315</text>
+<rect x="358" y="344.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">account 3916</text>
+<text x="473.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">in 266673.0 out 176190.2</text>
+<text x="473.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">w 0.660698 status C</text>
+<text x="366" y="360.0" font-size="10" fill="#6B7280">L1:1317</text>
+<rect x="668" y="92.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="142.0" text-anchor="middle" font-size="12" fill="#172033">W:1143509</text>
+<text x="676" y="108.0" font-size="10" fill="#6B7280">L2:9670</text>
+<rect x="668" y="218.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="268.0" text-anchor="middle" font-size="12" fill="#172033">W:1144915</text>
+<text x="676" y="234.0" font-size="10" fill="#6B7280">L2:9780</text>
+<rect x="668" y="344.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="394.0" text-anchor="middle" font-size="12" fill="#172033">W:265307</text>
+<text x="676" y="360.0" font-size="10" fill="#6B7280">L2:25181</text>
+</svg>

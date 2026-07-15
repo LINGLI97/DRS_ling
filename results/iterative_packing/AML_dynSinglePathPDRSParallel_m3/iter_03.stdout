@@ -1,0 +1,22 @@
+
+Quota information for k23075319
+
+Path                        Type      Quota GB    Usage GB    Avail GB    Usage %  Updated
+--------------------------  ------  ----------  ----------  ----------  ---------  -------------------
+/scratch/prj/proj_loukides  Group         5450        4894         556         89  2026-07-14 07:40:11
+/scratch/users/k23075319    User           200           0         200          0  2026-07-14 07:40:11
+/users/k23075319            User            50          34          16         69  2026-07-14 07:40:11
+
+Account credit information
+
+Account                       Available pence  Updated
+--------------------------  -----------------  -------------------
+er_prj_proj_loukides                        0  2026-07-14 08:49:23
+er_prj_sgdp_coleman_public                  0  2026-07-14 08:49:23
+
+[1mOnly files stored within /rds and /users are backed up.[0m
+
+Please remember to acknowledge CREATE in your research outputs:
+  https://docs.er.kcl.ac.uk/CREATE/acknowledging/
+
+==================================================================

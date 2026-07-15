@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1256" height="612" viewBox="0 0 1256 612">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#5B6472" />
+</marker>
+</defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="628.0" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">XBlock-ETH: transaction-funnel subgraph</text>
+<text x="628.0" y="56" text-anchor="middle" font-size="13" fill="#5B6472">Each layer has at least 3 real mapped nodes</text>
+<text x="163.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Address L0</text>
+<text x="473.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Address L1</text>
+<text x="783.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Address L2</text>
+<text x="1093.0" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#374151">Address L3</text>
+<line x1="278" y1="138.0" x2="358" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="264.0" x2="358" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="278" y1="390.0" x2="358" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="138.0" x2="668" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="264.0" x2="668" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="588" y1="390.0" x2="668" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="138.0" x2="978" y2="138.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="264.0" x2="978" y2="390.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<line x1="898" y1="390.0" x2="978" y2="264.0" stroke="#5B6472" stroke-width="1.8" marker-end="url(#arrow)" />
+<rect x="48" y="92.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">0x07c62a47...1266df</text>
+<text x="163.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">strength 2604101.1</text>
+<text x="163.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="56" y="108.0" font-size="10" fill="#6B7280">L0:19508</text>
+<rect x="48" y="218.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">0xb96d4b3b...f8864c</text>
+<text x="163.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">strength 0.05</text>
+<text x="163.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="56" y="234.0" font-size="10" fill="#6B7280">L0:301275</text>
+<rect x="48" y="344.0" width="230" height="92" rx="7" fill="#E9F2FF" stroke="#4078C0" stroke-width="1.5" />
+<text x="163.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">0xc9125079...75cd36</text>
+<text x="163.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">strength 5.0</text>
+<text x="163.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="56" y="360.0" font-size="10" fill="#6B7280">L0:325999</text>
+<rect x="358" y="92.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">0x1cce2a89...c1acb7</text>
+<text x="473.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">strength 791.747506</text>
+<text x="473.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="366" y="108.0" font-size="10" fill="#6B7280">L1:2198</text>
+<rect x="358" y="218.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">0x267be1c1...4ffdc0</text>
+<text x="473.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">strength 8925958.526612</text>
+<text x="473.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="366" y="234.0" font-size="10" fill="#6B7280">L1:2878</text>
+<rect x="358" y="344.0" width="230" height="92" rx="7" fill="#EAF7EA" stroke="#3C8C55" stroke-width="1.5" />
+<text x="473.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">0x73957709...fb6f2f</text>
+<text x="473.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">strength 3901181.546124</text>
+<text x="473.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="366" y="360.0" font-size="10" fill="#6B7280">L1:8620</text>
+<rect x="668" y="92.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">0x7727e511...543a9e</text>
+<text x="783.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">strength 8001262.907795</text>
+<text x="783.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="676" y="108.0" font-size="10" fill="#6B7280">L2:396066</text>
+<rect x="668" y="218.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">0x7e485554...a6d0c8</text>
+<text x="783.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">strength 1.1371</text>
+<text x="783.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="676" y="234.0" font-size="10" fill="#6B7280">L2:419539</text>
+<rect x="668" y="344.0" width="230" height="92" rx="7" fill="#FFF4D8" stroke="#BD7B00" stroke-width="1.5" />
+<text x="783.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">0xabf3cbba...a1846a</text>
+<text x="783.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">strength 9290.345175</text>
+<text x="783.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="676" y="360.0" font-size="10" fill="#6B7280">L2:570761</text>
+<rect x="978" y="92.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="128.8" text-anchor="middle" font-size="12" fill="#172033">0x1151314c...9fe30f</text>
+<text x="1093.0" y="142.6" text-anchor="middle" font-size="12" fill="#172033">strength 23563131.738978</text>
+<text x="1093.0" y="156.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="986" y="108.0" font-size="10" fill="#6B7280">L3:6787</text>
+<rect x="978" y="218.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="254.8" text-anchor="middle" font-size="12" fill="#172033">0x454f0409...b1bed5</text>
+<text x="1093.0" y="268.6" text-anchor="middle" font-size="12" fill="#172033">strength 99.331401</text>
+<text x="1093.0" y="282.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="986" y="234.0" font-size="10" fill="#6B7280">L3:26629</text>
+<rect x="978" y="344.0" width="230" height="92" rx="7" fill="#F4ECFF" stroke="#7653B7" stroke-width="1.5" />
+<text x="1093.0" y="380.8" text-anchor="middle" font-size="12" fill="#172033">0x74e2bd47...0e7239</text>
+<text x="1093.0" y="394.6" text-anchor="middle" font-size="12" fill="#172033">strength 0.25</text>
+<text x="1093.0" y="408.4" text-anchor="middle" font-size="12" fill="#172033">isp 0</text>
+<text x="986" y="360.0" font-size="10" fill="#6B7280">L3:44807</text>
+</svg>

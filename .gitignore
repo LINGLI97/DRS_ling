@@ -1,5 +1,5 @@
 # Build artifacts
-#build/
+build/
 
 # Overleaf and local test scratch (not to be pushed)
 overleaf/
@@ -9,8 +9,9 @@ test/
 datasets/
 
 # Output and logs
-# output/
-# out.txt
+output/
+results/
+out.txt
 
 # Data files (large graph datasets)
 # data/graphs/*/
@@ -22,8 +23,11 @@ test_gurobi.cpp
 
 # Gurobi license and log files
 *.log
-!jobs/**/*.log
 gurobi.env
+
+# Python cache
+__pycache__/
+*.py[cod]
 
 # Editor / OS
 .DS_Store

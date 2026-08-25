@@ -84,9 +84,11 @@ static void update_nb_sets_parallel(GreedyGraph& graph, GreedyAlgorithmVariables
     // Phase 2: apply results sequentially (node_to_nbs and nb_values_set are shared).
     for(int i = 0; i < n; i++){
         Vertex nb = nb_vec[i];
-        graph.nb_to_nodes[nb].insert(all_new_nodes[i].begin(), all_new_nodes[i].end());
         float diff = 0;
         for(Vertex x : all_new_nodes[i]){
+            if(!vars.current_node_set.count(x))
+                continue;
+            graph.nb_to_nodes[nb].insert(x);
             graph.node_to_nbs[x].insert(nb);
             diff += graph.node_values[x];
         }
@@ -140,9 +142,12 @@ static GreedyAlgorithmVariables greedyInitializeParallel(
     // Phase 2: apply DFS results sequentially.
     for(int i = 0; i < n; i++){
         Vertex nb = nb_vec[i];
-        graph.nb_to_nodes[nb].insert(all_new_nodes[i].begin(), all_new_nodes[i].end());
-        for(Vertex x : all_new_nodes[i])
+        for(Vertex x : all_new_nodes[i]){
+            if(!vars.current_node_set.count(x))
+                continue;
+            graph.nb_to_nodes[nb].insert(x);
             graph.node_to_nbs[x].insert(nb);
+        }
     }
 
     for(Vertex nb : vars.current_nb_set){
@@ -234,7 +239,7 @@ static GreedySolution greedyAlgorithmParallel(GreedyGraph graph, std::vector<flo
         if(profile)
             update_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - update_start).count();
 
-        if(vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
+        if(!vars.current_node_set.empty() && vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
             max_value = vars.sum_of_nodes / vars.current_nb_set.size();
             best_removed_neighbors = removed_neighbors_order.size();
             best_removed_nodes = removed_nodes_order.size();

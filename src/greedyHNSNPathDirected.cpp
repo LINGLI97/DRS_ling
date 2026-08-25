@@ -223,6 +223,8 @@ void update_nb_value(Vertex nb, float diff, GreedyGraph& graph, GreedyAlgorithmV
 }
 
 void removeNode(Vertex chosen_node, GreedyGraph& graph, GreedyAlgorithmVariables& vars){
+    if(!vars.current_node_set.count(chosen_node))
+        return;
     vars.current_node_set.erase(chosen_node);
     vars.sum_of_nodes -= graph.node_values[chosen_node];
     for(Vertex nb : graph.node_to_nbs[chosen_node]){
@@ -249,9 +251,11 @@ void update_nb_sets(GreedyGraph& graph, GreedyAlgorithmVariables& vars,
     for(Vertex nb : affected_nbs){
         if(!vars.current_nb_set.count(nb)) continue;
         auto new_nodes = implicationDFS(nb, graph, vars);
-        graph.nb_to_nodes[nb].insert(new_nodes.begin(), new_nodes.end());
         float diff = 0;
         for(Vertex x : new_nodes){
+            if(!vars.current_node_set.count(x))
+                continue;
+            graph.nb_to_nodes[nb].insert(x);
             graph.node_to_nbs[x].insert(nb);
             diff += graph.node_values[x];
         }
@@ -334,7 +338,7 @@ GreedySolution greedyAlgorithm(GreedyGraph graph, std::vector<float>& accNeighbo
         if(profile)
             update_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - update_start).count();
 
-        if(vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
+        if(!vars.current_node_set.empty() && vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
             max_value = vars.sum_of_nodes / vars.current_nb_set.size();
             best_removed_neighbors = removed_neighbors_order.size();
             best_removed_nodes = removed_nodes_order.size();

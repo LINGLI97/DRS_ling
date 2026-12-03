@@ -1,5 +1,8 @@
 # Build artifacts
 build/
+.deps/
+__pycache__/
+*.lic
 
 # Overleaf and local test scratch (not to be pushed)
 overleaf/

@@ -19,6 +19,7 @@ std::vector<int> generatePartitionMinSize(int n, int k, int minSize, std::mt1993
 
 std::vector<Edge> totalEdgeVector(const std::vector<int>& partition);
 std::vector<std::pair<VertexIndex,VertexIndex>> generateEdges(const std::vector<int>& partition, int nrEdges, std::mt19937& gen);
+std::vector<Edge> generateEdgesRatio(const std::vector<int>& partition, float edgeRatio, std::mt19937& gen);
 
 
 float uniform_distribution_default(std::mt19937& gen);

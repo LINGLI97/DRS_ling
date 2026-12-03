@@ -1,6 +1,14 @@
 #include "../include/graphGeneration.h"
+#include "../include/sparseSampling.h"
+#include <cstdint>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
 
 std::vector<int> generatePartition(int n, int k, std::mt19937& gen){
+   if(n < 0 || k < 1 || static_cast<long long>(n)+k > std::numeric_limits<int>::max())
+      throw std::invalid_argument("invalid partition size");
+   if(k == 1) return {n};
    std::uniform_int_distribution<int> dist(1,n+k-1);
 
    std::unordered_set<int> bars;
@@ -24,6 +32,8 @@ std::vector<int> generatePartition(int n, int k, std::mt19937& gen){
 }
 
 std::vector<int> generatePartitionMinSize(int n, int k, int minSize, std::mt19937& gen){
+   if(k < 1 || minSize < 0 || static_cast<long long>(k)*minSize > n)
+      throw std::invalid_argument("minimum layer sizes exceed node count");
    std::vector<int> parts = generatePartition(n-k*minSize,k,gen);
    for(int i=0; i<parts.size(); i++){
       parts[i] += minSize;
@@ -43,19 +53,44 @@ std::vector<Edge> totalEdgeVector(const std::vector<int>& partition){
    return edges;
 }
 
-std::vector<Edge> generateEdges(const std::vector<int>& partition, int nrEdges, std::mt19937& gen){
-   std::vector<Edge> edges = totalEdgeVector(partition);
-   std::shuffle(edges.begin(),edges.end(),gen);
-   edges.resize(std::min(nrEdges,int(edges.size())));
+static std::vector<std::uint64_t> edgeOffsets(const std::vector<int>& partition){
+   std::vector<std::uint64_t> offsets{0};
+   for(int n : partition) if(n < 0) throw std::invalid_argument("negative layer size");
+   for(size_t i=1;i<partition.size();++i){
+      auto count=static_cast<std::uint64_t>(partition[i-1])*partition[i];
+      if(count > std::numeric_limits<std::uint64_t>::max()-offsets.back())
+         throw std::overflow_error("edge capacity overflow");
+      offsets.push_back(offsets.back()+count);
+   }
+   return offsets;
+}
+
+static std::vector<Edge> sampleEdges(const std::vector<int>& partition,
+                                    std::uint64_t count, std::mt19937& gen){
+   auto offsets=edgeOffsets(partition);
+   auto ids=NdrsSampling::sample(offsets.back(),std::min(count,offsets.back()),gen);
+   std::vector<Edge> edges;
+   edges.reserve(ids.size());
+   for(auto id:ids){
+      auto layer=std::upper_bound(offsets.begin(),offsets.end(),id)-offsets.begin()-1;
+      auto local=id-offsets[layer];
+      edges.push_back({{static_cast<int>(layer),static_cast<int>(local/partition[layer+1])},
+                       {static_cast<int>(layer+1),static_cast<int>(local%partition[layer+1])}});
+   }
    return edges;
 }
 
+std::vector<Edge> generateEdges(const std::vector<int>& partition, int nrEdges, std::mt19937& gen){
+   if(nrEdges < 0) throw std::invalid_argument("negative edge count");
+   return sampleEdges(partition,nrEdges,gen);
+}
+
 std::vector<Edge> generateEdgesRatio(const std::vector<int>& partition, float edgeRatio, std::mt19937& gen){
-   std::vector<Edge> edges = totalEdgeVector(partition);
-   std::shuffle(edges.begin(),edges.end(),gen);
-   int nrEdges = edges.size()*edgeRatio;
-   edges.resize(std::min(nrEdges,int(edges.size())));
-   return edges;
+   if(!std::isfinite(edgeRatio) || edgeRatio < 0 || edgeRatio > 1)
+      throw std::invalid_argument("edge ratio must be in [0,1]");
+   auto capacity=edgeOffsets(partition).back();
+   auto count=static_cast<std::uint64_t>(static_cast<long double>(capacity)*edgeRatio);
+   return sampleEdges(partition,count,gen);
 }
 
 float uniform_distribution_default(std::mt19937& gen){

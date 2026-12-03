@@ -4,12 +4,17 @@ CXX = g++
 CXXFLAGS = -std=c++17 -g -pthread -m64 -fopenmp -fomit-frame-pointer -funroll-loops -msse3 -O3
 # Include directory for Gurobi header files
 
-GUROBI_DIR = /software/spackages_v0_21_prod/apps/linux-ubuntu22.04-zen2/gcc-13.2.0/gurobi-9.5.2-ed63g4pd2q5zfulyuexvruwzmzinkk3q/linux64
+GUROBI_DIR ?= $(if $(GUROBI_HOME),$(GUROBI_HOME),$(CURDIR)/.deps/gurobi1303/linux64)
 INCLUDES = -I$(GUROBI_DIR)/include
 # Library directory for Gurobi libraries
-LIBDIR = -L/scratch/prj/proj_loukides/ling/DRS_ling/build/gurobi_cpp_lib -L$(GUROBI_DIR)/lib
+LIBDIR = -L$(GUROBI_DIR)/lib -Wl,-rpath,$(GUROBI_DIR)/lib
 # Libraries to link against
-LIBS = -lgurobi_c++ -lgurobi95
+GUROBI_LIB ?= gurobi130
+LIBS = -lgurobi_c++ -l$(GUROBI_LIB)
+
+.DEFAULT_GOAL := all
+# Preserve object files so subsequent builds are incremental.
+.SECONDARY:
 
 
 # Common Source files
@@ -63,3 +68,31 @@ clean:
 
 # Phony targets
 .PHONY: all clean
+
+# Standalone streaming synthetic generator: no solver libraries required.
+build/bin/generate_scalability_graph: scripts/generate_scalability_graph.cpp include/sparseSampling.h | build/bin
+	g++ -std=c++17 -O3 -Wall -Wextra -o $@ $<
+
+build/bin/validate_streamed_graph: scripts/validate_streamed_graph.cpp | build/bin
+	g++ -std=c++17 -O3 -Wall -Wextra -o $@ $<
+
+# Isolated RRP build: choose a fresh RRP_BUILD_DIR to preserve previous binaries.
+# Section garbage collection excludes the unrelated algorithms in the existing
+# shared CLI wrapper; this executable does not link or invoke a MILP solver.
+RRP_BUILD_DIR ?= build/rrp-parallel
+$(RRP_BUILD_DIR)/WRPNDRSParallel.exe: src/mains/WRPNDRSParallel.cpp src/simpleBaselines.cpp src/mpSetGraph.cpp src/algorithmWrappers.cpp $(wildcard include/*.h)
+	mkdir -p $(RRP_BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -ffunction-sections -fdata-sections $(INCLUDES) \
+		src/mains/WRPNDRSParallel.cpp src/simpleBaselines.cpp src/mpSetGraph.cpp src/algorithmWrappers.cpp \
+		-Wl,--gc-sections -o $@
+
+$(RRP_BUILD_DIR)/RRPNDRSParallel.exe: src/mains/RRPNDRSParallel.cpp src/simpleBaselines.cpp src/mpSetGraph.cpp src/algorithmWrappers.cpp $(wildcard include/*.h)
+	mkdir -p $(RRP_BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -ffunction-sections -fdata-sections $(INCLUDES) \
+		src/mains/RRPNDRSParallel.cpp src/simpleBaselines.cpp src/mpSetGraph.cpp src/algorithmWrappers.cpp \
+		-Wl,--gc-sections -o $@
+
+$(RRP_BUILD_DIR)/test_rrp_sort: scripts/test_rrp_sort.cpp src/simpleBaselines.cpp src/mpSetGraph.cpp $(wildcard include/*.h)
+	mkdir -p $(RRP_BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -ffunction-sections -fdata-sections $(INCLUDES) \
+		scripts/test_rrp_sort.cpp src/mpSetGraph.cpp -Wl,--gc-sections -o $@

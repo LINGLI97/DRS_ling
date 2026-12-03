@@ -1,4 +1,8 @@
 #include "../include/altGurobi.h"
+#include "../include/benchmarkPhases.h"
+#include <cstdlib>
+#include <cmath>
+#include <stdexcept>
 
 
 ProcessedGraph minimalProcessing(const MultipartiteSetGraph& G, bool biDirectional){
@@ -42,7 +46,15 @@ ProcessedGraph minimalProcessing(const MultipartiteSetGraph& G, bool biDirection
 
 GurobiAltSolution altGurobiOptimize(const ProcessedGraph& graph,float maxTimeout){
 
-    GurobiAltSolution solution;
+    GurobiAltSolution solution{};
+    solution.solvedToCompletion = false;
+    if (const char* limit = std::getenv("NDRS_SOLVER_TIME_LIMIT")) {
+        char* end = nullptr;
+        double seconds = std::strtod(limit, &end);
+        if (!end || *end || !std::isfinite(seconds) || seconds <= 0)
+            throw std::invalid_argument("NDRS_SOLVER_TIME_LIMIT must be a positive finite number");
+        maxTimeout = seconds;
+    }
 //setting up the environment and model
     GRBEnv env = GRBEnv(true);
 
@@ -51,7 +63,8 @@ GurobiAltSolution altGurobiOptimize(const ProcessedGraph& graph,float maxTimeout
     env.start();
 
     GRBModel model(env);
-    model.set(GRB_IntParam_OutputFlag, 0);
+    const char* logSetting = std::getenv("NDRS_GUROBI_LOG");
+    model.set(GRB_IntParam_OutputFlag, logSetting && std::string(logSetting) == "1" ? 1 : 0);
     model.set( GRB_IntAttr_ModelSense  , GRB_MAXIMIZE);
     model.set(GRB_DoubleParam_TimeLimit, maxTimeout);
     try {
@@ -117,7 +130,17 @@ GurobiAltSolution altGurobiOptimize(const ProcessedGraph& graph,float maxTimeout
 
 
 
+        model.set(GRB_DoubleParam_TimeLimit, NdrsBench::solverBudget(maxTimeout));
+        NdrsBench::mark("solver_start");
         model.optimize();
+        NdrsBench::mark("solver_end");
+
+        const int status = model.get(GRB_IntAttr_Status);
+        const int solutions = model.get(GRB_IntAttr_SolCount);
+        std::cout << "NDRS_SOLVER_STATUS=" << status << " SOLUTIONS=" << solutions << std::endl;
+        if (solutions == 0) return solution;
+        std::cout << "NDRS_SOLVER_BOUND=" << model.get(GRB_DoubleAttr_ObjBound)
+                  << " GAP=" << model.get(GRB_DoubleAttr_MIPGap) << std::endl;
 
         solution.value = model.get(GRB_DoubleAttr_ObjVal);
         for(auto node : graph.nodes){
@@ -132,7 +155,7 @@ GurobiAltSolution altGurobiOptimize(const ProcessedGraph& graph,float maxTimeout
                 solution.neighbors.insert(nb);
             }
         }
-        solution.solvedToCompletion = !(model.get(GRB_IntAttr_Status)==GRB_TIME_LIMIT);
+        solution.solvedToCompletion = (status == GRB_OPTIMAL);
 
 
 

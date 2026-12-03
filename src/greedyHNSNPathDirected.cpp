@@ -10,15 +10,18 @@ MPGraphAsGreedyGraph mpGraphToGreedyGraph(const MPGraphInterface* mpGraphPointer
     int layer = 0;
     int elt = 0;
     Vertex index = 0;
+    std::vector<int> layerOffsets(mpGraphPointer->getLayers());
 
     while(layer < mpGraphPointer->getLayers()){
+        layerOffsets[layer]=index;
         while(elt<mpGraphPointer->getElementsInLayer(layer)){
             graph.node_values.push_back(mpGraphPointer->getValue({layer,elt}));
             if(layer==0)
                 graph.first_layer.push_back(index);
             if(layer==mpGraphPointer->getLayers()-1)
                 graph.last_layer.push_back(index);
-            vertexIndexToInt[{layer,elt}] = index;
+            if(SnpProfile::baseline) vertexIndexToInt[{layer,elt}] = index;
+            else vertexIndexToInt.emplace_hint(vertexIndexToInt.end(),VertexIndex{layer,elt},index);
             intToVertexIndex.push_back({layer,elt});
             elt++;
             index++;
@@ -39,8 +42,10 @@ MPGraphAsGreedyGraph mpGraphToGreedyGraph(const MPGraphInterface* mpGraphPointer
     std::unique_ptr<EdgeIterator> it = mpGraphPointer->getEdgeIterator();
     while(it->has_next()){
         Edge edge = it->current();
-        int index1 = vertexIndexToInt[edge.first];
-        int index2 = vertexIndexToInt[edge.second];
+        int index1 = SnpProfile::baseline ? vertexIndexToInt[edge.first]
+            : layerOffsets.at(edge.first.layer)+edge.first.element;
+        int index2 = SnpProfile::baseline ? vertexIndexToInt[edge.second]
+            : layerOffsets.at(edge.second.layer)+edge.second.element;
         graph.forward_arcs[index1].insert(index2);
         graph.backward_arcs[index2].insert(index1);
         graph.nb_to_nodes[index1].insert(index2);
@@ -52,7 +57,8 @@ MPGraphAsGreedyGraph mpGraphToGreedyGraph(const MPGraphInterface* mpGraphPointer
         for(int x : graph.nb_to_nodes[nb])
             graph.node_to_nbs[x].insert(nb);
 
-    return {graph, vertexIndexToInt, intToVertexIndex};
+    if(SnpProfile::baseline) return {graph, vertexIndexToInt, intToVertexIndex};
+    return {std::move(graph), std::move(vertexIndexToInt), std::move(intToVertexIndex)};
 }
 
 
@@ -158,19 +164,17 @@ std::unordered_set<Vertex> implicationDFS(Vertex current_nb, GreedyGraph& graph,
 }
 
 
-GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<float>& acc_neighbor_values){
+GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<double>& acc_neighbor_values){
     GreedyAlgorithmVariables vars;
 
     vars.acc_neighbor_values = acc_neighbor_values.empty()
-        ? std::vector<float>(graph.nr_nodes, 0)
+        ? std::vector<double>(graph.nr_nodes, 0)
         : acc_neighbor_values;
 
     for(Vertex nb=0; nb<graph.nr_neighbors; nb++)
         vars.current_nb_set.insert(nb);
-    vars.sum_of_nodes = 0;
     for(Vertex x=0; x<graph.nr_nodes; x++){
         vars.current_node_set.insert(x);
-        vars.sum_of_nodes += graph.node_values[x];
     }
 
     // Initialize scratch buffers before any implicationDFS call.
@@ -180,7 +184,6 @@ GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<
     std::list<Vertex> unreachables = find_unreachables(graph);
     for(Vertex x : unreachables){
         vars.current_node_set.erase(x);
-        vars.sum_of_nodes -= graph.node_values[x];
         for(Vertex nb : graph.node_to_nbs[x])
             graph.nb_to_nodes[nb].erase(x);
         for(Vertex y : graph.forward_arcs[x])
@@ -188,6 +191,12 @@ GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<
         for(Vertex y : graph.backward_arcs[x])
             graph.forward_arcs[y].erase(x);
     }
+
+    // Sum only reachable nodes. Summing the full graph and then subtracting
+    // unreachable weights loses precision when the surviving core is small.
+    vars.sum_of_nodes = 0;
+    for(Vertex x : vars.current_node_set)
+        vars.sum_of_nodes += graph.node_values[x];
 
     // Update nb_to_nodes via implication DFS for all nbs.
     for(Vertex nb : vars.current_nb_set){
@@ -198,7 +207,7 @@ GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<
     }
 
     for(Vertex nb : vars.current_nb_set){
-        float sum = 0;
+        double sum = 0;
         for(Vertex x : graph.nb_to_nodes[nb])
             sum += graph.node_values[x];
         vars.nb_values_map[nb] = sum;
@@ -210,18 +219,19 @@ GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph, const std::vector<
 }
 
 GreedyAlgorithmVariables greedyInitialize(GreedyGraph& graph){
-    std::vector<float> acc_neighbor_values;
+    std::vector<double> acc_neighbor_values;
     return greedyInitialize(graph, acc_neighbor_values);
 }
 
-void update_nb_value(Vertex nb, float diff, GreedyGraph& graph, GreedyAlgorithmVariables& vars){
+void update_nb_value(Vertex nb, double diff, GreedyGraph& graph, GreedyAlgorithmVariables& vars){
     vars.nb_values_set.erase({vars.nb_values_map[nb] + vars.acc_neighbor_values[nb], nb});
     vars.nb_values_map[nb] += diff;
     vars.nb_values_set.insert({vars.nb_values_map[nb] + vars.acc_neighbor_values[nb], nb});
 }
 
 void removeNode(Vertex chosen_node, GreedyGraph& graph, GreedyAlgorithmVariables& vars){
-    vars.current_node_set.erase(chosen_node);
+    if(vars.current_node_set.erase(chosen_node) && vars.track_removed_nodes)
+        vars.removed_nodes.push_back(chosen_node);
     vars.sum_of_nodes -= graph.node_values[chosen_node];
     for(Vertex nb : graph.node_to_nbs[chosen_node]){
         graph.nb_to_nodes[nb].erase(chosen_node);
@@ -248,7 +258,7 @@ void update_nb_sets(GreedyGraph& graph, GreedyAlgorithmVariables& vars,
         if(!vars.current_nb_set.count(nb)) continue;
         auto new_nodes = implicationDFS(nb, graph, vars);
         graph.nb_to_nodes[nb].insert(new_nodes.begin(), new_nodes.end());
-        float diff = 0;
+        double diff = 0;
         for(Vertex x : new_nodes){
             graph.node_to_nbs[x].insert(nb);
             diff += graph.node_values[x];
@@ -257,54 +267,76 @@ void update_nb_sets(GreedyGraph& graph, GreedyAlgorithmVariables& vars,
     }
 }
 
-GreedySolution greedyAlgorithm(GreedyGraph graph, std::vector<float>& accNeighborValues){
-    GreedyAlgorithmVariables vars = greedyInitialize(graph, accNeighborValues);
+GreedySolution greedyAlgorithm(GreedyGraph graph, std::vector<double>& accNeighborValues){
+    SnpProfile::Reporter reporter;
+    GreedyAlgorithmVariables vars;
+    { SnpProfile::Scope timer(SnpProfile::initialize); vars=greedyInitialize(graph, accNeighborValues); }
 
-    float max_value = vars.sum_of_nodes / vars.current_nb_set.size();
-    std::set<Vertex> best_neighbor_set = vars.current_nb_set;
-    std::set<Vertex> best_node_set = vars.current_node_set;
+    double max_value = vars.current_nb_set.empty() ? 0.0
+        : vars.sum_of_nodes / vars.current_nb_set.size();
+    GreedyBestCheckpoint checkpoint(vars);
 
     while(vars.current_nb_set.size() > 1){
-        std::pair<float,Vertex> chosen_pair = *vars.nb_values_set.begin();
+        std::pair<double,Vertex> chosen_pair = *vars.nb_values_set.begin();
         Vertex chosen_nb = chosen_pair.second;
         vars.acc_neighbor_values[chosen_nb] += vars.nb_values_map[chosen_nb];
         vars.nb_values_set.erase(chosen_pair);
         vars.current_nb_set.erase(chosen_nb);
+        checkpoint.removed(chosen_nb);
 
         // Collect affected neighbors BEFORE removal so we only re-run DFS where needed.
         std::unordered_set<Vertex> affected_nbs;
+        {
+        SnpProfile::Scope timer(SnpProfile::affected);
         const auto will_remove = graph.nb_to_nodes[chosen_nb];  // copy, stable across removal
+        std::unordered_set<Vertex> scanned_forward, scanned_backward, scanned_nodes;
         for(Vertex r : will_remove){
             for(Vertex nb : graph.node_to_nbs[r])
                 if(nb != chosen_nb) affected_nbs.insert(nb);
             for(Vertex y : graph.forward_arcs[r]){
-                if(!will_remove.count(y)){
+                if(!will_remove.count(y) && (SnpProfile::baseline || scanned_forward.insert(y).second)){
                     for(Vertex p : graph.backward_arcs[y])
-                        if(!will_remove.count(p))
+                        if(!will_remove.count(p) && (SnpProfile::baseline || scanned_nodes.insert(p).second))
                             for(Vertex nb : graph.node_to_nbs[p])
                                 if(nb != chosen_nb) affected_nbs.insert(nb);
                 }
             }
             for(Vertex y : graph.backward_arcs[r]){
-                if(!will_remove.count(y)){
+                if(!will_remove.count(y) && (SnpProfile::baseline || scanned_backward.insert(y).second)){
                     for(Vertex p : graph.forward_arcs[y])
-                        if(!will_remove.count(p))
+                        if(!will_remove.count(p) && (SnpProfile::baseline || scanned_nodes.insert(p).second))
                             for(Vertex nb : graph.node_to_nbs[p])
                                 if(nb != chosen_nb) affected_nbs.insert(nb);
                 }
             }
         }
 
-        removeNeighbor(chosen_nb, graph, vars);
-        update_nb_sets(graph, vars, affected_nbs);
+        }
+        { SnpProfile::Scope timer(SnpProfile::remove); removeNeighbor(chosen_nb, graph, vars); }
+        { SnpProfile::Scope timer(SnpProfile::update); update_nb_sets(graph, vars, affected_nbs); }
 
-        if(vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
-            best_neighbor_set = vars.current_nb_set;
-            best_node_set = vars.current_node_set;
+        if(!vars.current_node_set.empty() &&
+           vars.sum_of_nodes / vars.current_nb_set.size() > max_value){
+            SnpProfile::Scope timer(SnpProfile::best);
+            checkpoint.improve(vars);
             max_value = vars.sum_of_nodes / vars.current_nb_set.size();
         }
+        if(SnpProfile::enabled){++SnpProfile::iterations;SnpProfile::nodes=vars.current_node_set.size();
+            SnpProfile::neighbors=vars.current_nb_set.size();SnpProfile::affected_count=affected_nbs.size();}
     }
 
     accNeighborValues = vars.acc_neighbor_values;
-    return {max_value, best_node_set, best_neighbor_set};
+    return checkpoint.finish(max_value,vars);
+}
+
+void recomputeGreedySolution(const GreedyGraph& original, GreedySolution& solution){
+    solution.nbs.clear();
+    long double weight_sum = 0;
+    for(Vertex x : solution.nodes){
+        weight_sum += original.node_values[x];
+        solution.nbs.insert(original.node_to_nbs[x].begin(),
+                            original.node_to_nbs[x].end());
+    }
+    solution.value = solution.nbs.empty() ? 0.0
+        : static_cast<double>(weight_sum / solution.nbs.size());
 }

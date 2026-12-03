@@ -1,0 +1,22 @@
+{
+  "status": "planned_not_submitted",
+  "methods": ["BSP", "WRP", "RRP"],
+  "binary_template": "build/bin/{method}NDRSParallel.exe",
+  "repetitions": 1,
+  "wall_limit_seconds": 43200,
+  "threads_default": 16,
+  "memory_gib": 1600,
+  "metric": "solve_seconds",
+  "datasets": ["CFD", "AML", "Patents", "Wikipedia_Clickstream", "XBlock-ETH"],
+  "experiments": {
+    "full_graphs": true,
+    "selected_subgraphs": {"per_dataset": 500, "target_nodes": 500, "reuse_original_selection": true},
+    "nodes": {"values": [200000,400000,600000,800000,1000000], "edges": 6000000, "layers": 4},
+    "edges": {"values": [1000000,2000000,4000000,6000000,8000000], "nodes": 1000000, "layers": 4},
+    "layers": {"values": [2,3,4,6,8], "nodes": 1000000, "edges": 6000000},
+    "threads": {"values": [1,2,4,8,16], "nodes": 1000000, "edges": 6000000, "layers": 4},
+    "cfd_injection": {"batches": ["CFD_injected_hnsn_20261103", "CFD_injected_hnsn_seed20261105"], "cases_per_batch": 1006}
+  },
+  "pending": ["Restore original selected-subgraph and scalability inputs on new resource", "Resolve same-node rerun versus cross-node comparison with historical methods"],
+  "note": "WRP and RRP prefix propagation is sequential; a thread setting does not imply fully parallel execution."
+}

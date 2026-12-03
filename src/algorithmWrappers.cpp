@@ -1,4 +1,5 @@
 #include "../include/algorithmWrappers.h"
+#include "../include/benchmarkPhases.h"
 
 
 namespace Algorithms{
@@ -108,23 +109,25 @@ namespace Algorithms{
 
     Solution greedyPeelingUni(const MultipartiteSetGraph& graph){
         MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, false);
-        std::vector<float> acc_neigbor_values;
+        std::vector<double> acc_neigbor_values;
         GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
+        recomputeGreedySolution(G.greedyGraph, sol);
         std::set<VertexIndex> nodes;
         std::set<VertexIndex> neighbors;
         for(auto v:sol.nodes) nodes.insert(G.intToVertexIndex[v]);
         for(auto v:sol.nbs)   neighbors.insert(G.intToVertexIndex[v]);
-        return {sol.value,nodes,neighbors,true};
+        return {static_cast<float>(sol.value),nodes,neighbors,true};
     }
     Solution greedyPeelingBi(const MultipartiteSetGraph& graph){
         MPGraphAsGreedyGraph G =  mpGraphToGreedyGraph(&graph, true);
-        std::vector<float> acc_neigbor_values;
+        std::vector<double> acc_neigbor_values;
         GreedySolution sol= greedyAlgorithm(G.greedyGraph, acc_neigbor_values);
+        recomputeGreedySolution(G.greedyGraph, sol);
         std::set<VertexIndex> nodes;
         std::set<VertexIndex> neighbors;
         for(auto v:sol.nodes) nodes.insert(G.intToVertexIndex[v]);
         for(auto v:sol.nbs)   neighbors.insert(G.intToVertexIndex[v]);
-        return {sol.value,nodes,neighbors,true};
+        return {static_cast<float>(sol.value),nodes,neighbors,true};
     }
 
 
@@ -206,15 +209,19 @@ namespace Algorithms{
             return;
         }
 
+        NdrsBench::mark("build_start");
         MultipartiteSetGraph graph;
         if(!(readFileWithCheck(inFile,graph))){
             std::cout << "Failed to read input file." << std::endl;
             return;
         }
 
+        NdrsBench::mark("build_end");
+        NdrsBench::mark("query_start");
         auto start = std::chrono::high_resolution_clock::now();
         Solution sol = algorithmImplementation(graph);
         auto end = std::chrono::high_resolution_clock::now();
+        NdrsBench::mark("query_end");
         std::chrono::duration<double> elapsed = end - start;
 
         outFile << "ObjectiveValue: " << sol.objectiveValue << "\nTimeElapsed: " << elapsed.count() << "\nCompletedBeforeMaxTime: " << sol.solvedToCompletion;

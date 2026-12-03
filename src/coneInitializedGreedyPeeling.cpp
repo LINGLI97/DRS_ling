@@ -1,4 +1,5 @@
 #include "../include/algorithmWrappers.h"
+#include "../include/coneReachability.h"
 
 #include <cmath>
 #include <limits>
@@ -22,65 +23,7 @@ double activeWeight(const std::unordered_set<Vertex>& active, const GreedyGraph&
 }
 
 void pruneUnreachable(std::unordered_set<Vertex>& active, const GreedyGraph& graph) {
-    if (active.empty()) {
-        return;
-    }
-
-    std::vector<char> reachesFromStart(graph.nr_nodes, false);
-    std::vector<char> reachesSink(graph.nr_nodes, false);
-    std::queue<Vertex> queue;
-
-    for (Vertex v : graph.first_layer) {
-        if (active.count(v) == 0 || reachesFromStart[v]) {
-            continue;
-        }
-        reachesFromStart[v] = true;
-        queue.push(v);
-    }
-
-    while (!queue.empty()) {
-        Vertex current = queue.front();
-        queue.pop();
-        for (Vertex next : graph.forward_arcs[current]) {
-            if (active.count(next) == 0 || reachesFromStart[next]) {
-                continue;
-            }
-            reachesFromStart[next] = true;
-            queue.push(next);
-        }
-    }
-
-    for (Vertex v : graph.last_layer) {
-        if (active.count(v) == 0 || reachesSink[v]) {
-            continue;
-        }
-        reachesSink[v] = true;
-        queue.push(v);
-    }
-
-    while (!queue.empty()) {
-        Vertex current = queue.front();
-        queue.pop();
-        for (Vertex prev : graph.backward_arcs[current]) {
-            if (active.count(prev) == 0 || reachesSink[prev]) {
-                continue;
-            }
-            reachesSink[prev] = true;
-            queue.push(prev);
-        }
-    }
-
-    std::vector<Vertex> doomed;
-    doomed.reserve(active.size());
-    for (Vertex v : active) {
-        if (!reachesFromStart[v] || !reachesSink[v]) {
-            doomed.push_back(v);
-        }
-    }
-
-    for (Vertex v : doomed) {
-        active.erase(v);
-    }
+    pruneConeUnreachable(active,graph);
 }
 
 std::unordered_set<Vertex> forwardCone(Vertex root, const GreedyGraph& graph) {
@@ -289,10 +232,10 @@ std::unordered_set<Vertex> selectBestCone(const GreedyGraph& graph, ShadowMode m
         }
 
         bestScore = score;
-        bestActive = cone;
-        pruneUnreachable(bestActive, graph);
+        bestActive = std::move(cone);
     }
 
+    pruneUnreachable(bestActive, graph);
     return bestActive;
 }
 

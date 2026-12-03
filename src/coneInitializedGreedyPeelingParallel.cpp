@@ -1,4 +1,6 @@
 #include "../include/algorithmWrappers.h"
+#include "../include/coneReachability.h"
+#include <atomic>
 
 #include <cmath>
 #include <limits>
@@ -24,48 +26,7 @@ static double activeWeightP(const std::unordered_set<Vertex>& active, const Gree
 }
 
 static void pruneUnreachableP(std::unordered_set<Vertex>& active, const GreedyGraph& graph) {
-    if (active.empty()) return;
-
-    std::vector<char> reachesFromStart(graph.nr_nodes, false);
-    std::vector<char> reachesSink(graph.nr_nodes, false);
-    std::queue<Vertex> queue;
-
-    for (Vertex v : graph.first_layer) {
-        if (active.count(v) == 0 || reachesFromStart[v]) continue;
-        reachesFromStart[v] = true;
-        queue.push(v);
-    }
-    while (!queue.empty()) {
-        Vertex current = queue.front(); queue.pop();
-        for (Vertex next : graph.forward_arcs[current]) {
-            if (active.count(next) == 0 || reachesFromStart[next]) continue;
-            reachesFromStart[next] = true;
-            queue.push(next);
-        }
-    }
-
-    for (Vertex v : graph.last_layer) {
-        if (active.count(v) == 0 || reachesSink[v]) continue;
-        reachesSink[v] = true;
-        queue.push(v);
-    }
-    while (!queue.empty()) {
-        Vertex current = queue.front(); queue.pop();
-        for (Vertex prev : graph.backward_arcs[current]) {
-            if (active.count(prev) == 0 || reachesSink[prev]) continue;
-            reachesSink[prev] = true;
-            queue.push(prev);
-        }
-    }
-
-    std::vector<Vertex> doomed;
-    doomed.reserve(active.size());
-    for (Vertex v : active) {
-        if (!reachesFromStart[v] || !reachesSink[v])
-            doomed.push_back(v);
-    }
-    for (Vertex v : doomed)
-        active.erase(v);
+    pruneConeUnreachable(active,graph);
 }
 
 static std::unordered_set<Vertex> forwardConeP(Vertex root, const GreedyGraph& graph) {
@@ -191,45 +152,20 @@ static std::unordered_set<Vertex> peelActiveSetP(
     return bestActive;
 }
 
-// Parallel buildShadowSet: each thread collects neighbors into a local vector, then merges.
-// Correctness: shadow = active ∪ {backward neighbors of active} [∪ forward neighbors for NDRS].
-// Each thread reads graph (read-only) and writes only to its own local_adds. Final merge is
-// under a mutex, so insertions into the shared shadow set are serialized correctly.
+// Deterministic shadow construction, without the old mutex-protected merge.
 static std::unordered_set<Vertex> buildShadowSetParallelP(
     const std::unordered_set<Vertex>& active,
     const GreedyGraph& graph,
     ShadowModeP mode
 ) {
-    std::unordered_set<Vertex> shadow(active.begin(), active.end());
-    std::vector<Vertex> active_vec(active.begin(), active.end());
-    int n = (int)active_vec.size();
-    std::mutex mtx;
-
-    #pragma omp parallel
-    {
-        std::vector<Vertex> local_adds;
-        #pragma omp for schedule(dynamic) nowait
-        for (int i = 0; i < n; i++) {
-            Vertex v = active_vec[i];
-            for (Vertex pred : graph.backward_arcs[v])
-                local_adds.push_back(pred);
-            if (mode == ShadowModeP::NDRS)
-                for (Vertex succ : graph.forward_arcs[v])
-                    local_adds.push_back(succ);
-        }
-        std::lock_guard<std::mutex> lock(mtx);
-        for (Vertex v : local_adds)
-            shadow.insert(v);
-    }
-    return shadow;
+    // Hash-set insertion was serialized by a mutex anyway. Preserve serial
+    // insertion order and avoid staging/merging thread-local neighbor vectors.
+    return buildShadowSetP(active,graph,mode);
 }
 
 // Parallel peelActiveSet.
 // Outer while loop remains sequential (each step depends on updated active set).
-// Two inner operations are parallelized:
-//   1. Min-scan over shadow: purely read-only → thread-local min + omp critical merge.
-//      Tie-breaking (smaller vertex index) is preserved identically to the serial version.
-//   2. Rebuild shadow set after active changes: uses buildShadowSetParallelP above.
+// Shadow weights are evaluated in parallel; selection follows serial order.
 static std::unordered_set<Vertex> peelActiveSetParallel(
     std::unordered_set<Vertex> active,
     const GreedyGraph& graph,
@@ -241,42 +177,26 @@ static std::unordered_set<Vertex> peelActiveSetParallel(
     double bestScore = objectiveValueP(active, shadow, graph);
 
     while (!shadow.empty() && !active.empty()) {
-        // Parallel: find the shadow node with minimum shadowWeight.
-        // Each thread scans its slice independently (all reads), then critical-section merge.
+        // Parallel weight evaluation followed by deterministic selection.
         std::vector<Vertex> shadow_vec(shadow.begin(), shadow.end());
         int n_shadow = (int)shadow_vec.size();
 
         Vertex chosenShadow = -1;
         double chosenWeight = std::numeric_limits<double>::max();
 
-        #pragma omp parallel
-        {
-            Vertex local_chosen = -1;
-            double local_weight = std::numeric_limits<double>::max();
+        std::vector<double> shadow_weights(n_shadow);
+        #pragma omp parallel for schedule(dynamic) if(n_shadow >= 4096)
+        for(int i=0;i<n_shadow;++i)
+            shadow_weights[i]=shadowWeightP(shadow_vec[i],active,graph,mode);
 
-            #pragma omp for schedule(dynamic) nowait
-            for (int i = 0; i < n_shadow; i++) {
-                Vertex v = shadow_vec[i];
-                double w = shadowWeightP(v, active, graph, mode);
-                if (w + 1e-12 < local_weight ||
-                    (std::abs(w - local_weight) <= 1e-12 &&
-                     (local_chosen < 0 || v < local_chosen))) {
-                    local_weight = w;
-                    local_chosen = v;
-                }
-            }
-
-            // Merge thread-local minimum into global using the same tie-breaking rule.
-            #pragma omp critical
-            {
-                if (local_chosen >= 0) {
-                    if (local_weight + 1e-12 < chosenWeight ||
-                        (std::abs(local_weight - chosenWeight) <= 1e-12 &&
-                         (chosenShadow < 0 || local_chosen < chosenShadow))) {
-                        chosenWeight = local_weight;
-                        chosenShadow = local_chosen;
-                    }
-                }
+        // Apply the serial comparator in serial iteration order. Its epsilon
+        // relation is not transitive, so an unordered parallel reduction is
+        // not equivalent for very close weights.
+        for(int i=0;i<n_shadow;++i) {
+            Vertex v=shadow_vec[i]; double w=shadow_weights[i];
+            if(w+1e-12<chosenWeight ||
+               (std::abs(w-chosenWeight)<=1e-12 && (chosenShadow<0 || v<chosenShadow))) {
+                chosenWeight=w;chosenShadow=v;
             }
         }
 
@@ -307,6 +227,8 @@ static std::unordered_set<Vertex> selectBestConeParallel(const GreedyGraph& grap
     int n_roots = (int)roots.size();
 
     double bestScore = 0.0;
+    std::atomic<double> publishedBest{0.0};
+    Vertex bestRoot = -1;
     std::unordered_set<Vertex> bestActive;
     std::mutex mtx;
 
@@ -319,13 +241,19 @@ static std::unordered_set<Vertex> selectBestConeParallel(const GreedyGraph& grap
         std::unordered_set<Vertex> coneShadow = buildShadowSetP(cone, graph, mode);
         double score = objectiveValueP(cone, coneShadow, graph);
 
+        // Scores only increase: a stale lower bound may take an unnecessary
+        // lock, but can never skip a genuine improvement.
+        if(score<publishedBest.load(std::memory_order_relaxed)) continue;
         std::lock_guard<std::mutex> lock(mtx);
-        if (score > bestScore) {
+        if (score > bestScore || (score == bestScore && bestRoot >= 0 && root < bestRoot)) {
             bestScore = score;
-            bestActive = cone;
-            pruneUnreachableP(bestActive, graph);
+            bestRoot = root;
+            bestActive = std::move(cone);
+            publishedBest.store(bestScore,std::memory_order_relaxed);
         }
     }
+    // Selection compares unpruned cone scores; prune only the final winner.
+    pruneUnreachableP(bestActive, graph);
     return bestActive;
 }
 

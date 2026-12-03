@@ -10,10 +10,15 @@
 #include <unordered_map>
 using namespace std;
 #include "../../include/cmdline.h"
+#include "../../include/benchmarkPhases.h"
+#include "../../include/slpProfile.h"
 #include <chrono>
 #include <cmath>
 
 #include <numeric>
+#ifdef SLP_PARALLEL
+#include <omp.h>
+#endif
 using namespace chrono;
 
 
@@ -317,52 +322,35 @@ static inline bool same_set(const unordered_set<int>& a, const unordered_set<int
 }
 
 
-static void try_push_topK(int K,
-                          double score,
-                          const unordered_set<int>& src,
-                          const unordered_set<int>& mid,
-                          vector<double>& topScores,
-                          vector<unordered_set<int>>& topSources,
-                          vector<unordered_set<int>>& topMiddles)
+// All candidate sets shrink monotonically. A snapshot needs only the lengths
+// of the two deletion logs, not a copy of millions of hash-set entries.
+struct SlpCheckpoint {
+    double score;
+    size_t sourcesRemoved;
+    size_t middlesRemoved;
+};
+
+static void try_push_checkpoint(int K, SlpCheckpoint candidate,
+                                vector<SlpCheckpoint>& candidates)
 {
-    // 去重：分数与两个集合都相同则忽略
-    for(size_t i=0;i<topScores.size();++i){
-        if (fabs(topScores[i]-score) < 1e-12
-            && same_set(topSources[i], src)
-            && same_set(topMiddles[i], mid)) return;
+    SlpProfile::Scope profile_topk(SlpProfile::topk);
+    if (SlpProfile::enabled) ++SlpProfile::topk_calls;
+    for (const auto& previous : candidates) {
+        if (fabs(previous.score-candidate.score)<1e-12 &&
+            previous.sourcesRemoved==candidate.sourcesRemoved &&
+            previous.middlesRemoved==candidate.middlesRemoved) return;
     }
-
-    // 插入
-    topScores.push_back(score);
-    topSources.push_back(src);
-    topMiddles.push_back(mid);
-
-    // 按分数降序排序
-    vector<int> idx(topScores.size());
+    candidates.push_back(candidate);
+    // Preserve the original index-sort comparator and tie handling exactly.
+    vector<int> idx(candidates.size());
     iota(idx.begin(), idx.end(), 0);
     sort(idx.begin(), idx.end(), [&](int i, int j){
-        return topScores[i] > topScores[j];
+        return candidates[i].score > candidates[j].score;
     });
-
-    // 重新按排序结果重排三个容器
-    vector<double> ns; ns.reserve(idx.size());
-    vector<unordered_set<int>> ns_src, ns_mid;
-    ns_src.reserve(idx.size()); ns_mid.reserve(idx.size());
-    for(int t: idx){
-        ns.push_back(topScores[t]);
-        ns_src.push_back(topSources[t]);
-        ns_mid.push_back(topMiddles[t]);
-    }
-    topScores.swap(ns);
-    topSources.swap(ns_src);
-    topMiddles.swap(ns_mid);
-
-    // 截断为K个
-    if((int)topScores.size() > K){
-        topScores.resize(K);
-        topSources.resize(K);
-        topMiddles.resize(K);
-    }
+    vector<SlpCheckpoint> ranked;
+    ranked.reserve(std::min(idx.size(), static_cast<size_t>(K)));
+    for (int j=0; j<(int)idx.size() && j<K; ++j) ranked.push_back(candidates[idx[j]]);
+    candidates.swap(ranked);
 }
 
 
@@ -374,15 +362,42 @@ GARResult GAR_topK(int& numSource, int& numMiddle,
                    unordered_map<int, unordered_set<int>> &midSource,
                    int K = 5)
 {
+    if (SlpProfile::enabled) { SlpProfile::active=SlpProfile::gar_init;
+        SlpProfile::sources=sourceMid.size(); SlpProfile::middles=midSource.size(); }
+    const auto profile_init_start = SlpProfile::enabled ? SlpProfile::Clock::now() : SlpProfile::Clock::time_point{};
     multimap<double, int> sourceScore_id;
-    multimap<double, int> MaxScore_id;
     unordered_map<int, double> id_sourceScore;
 
-    unordered_set<int> maxSet;                  // 当前最佳的 middle 集
     unordered_set<int> nodeSet;                 // 当前的 middle 集
     unordered_set<int> pickedSource_tmp;        // 当前的 source 选择
-    unordered_set<int> pickedSource_best;       // 最佳的 source 选择
 
+    // Snapshot iteration order so equal-score insertion order is unchanged.
+#ifdef SLP_PARALLEL
+    vector<int> source_ids;
+    for (const auto& item : sourceMid) source_ids.push_back(item.first);
+    vector<double> initial_scores(source_ids.size());
+    const auto& read_source_mid = sourceMid;
+    const auto& read_source_scores = score_source;
+    const auto& read_mid_scores = score_mid;
+    #pragma omp parallel for schedule(static) if(source_ids.size() >= 4096)
+    for (int j = 0; j < (int)source_ids.size(); ++j) {
+        int id = source_ids[j];
+        auto value = read_source_scores.find(id);
+        double sum = value == read_source_scores.end() ? 0.0 : value->second;
+        for (int mid : read_source_mid.at(id)) {
+            auto weight = read_mid_scores.find(mid);
+            if (weight != read_mid_scores.end()) sum += weight->second;
+        }
+        initial_scores[j] = sum;
+    }
+    for (size_t j = 0; j < source_ids.size(); ++j) {
+        int source_id = source_ids[j];
+        double sum_source_i = initial_scores[j];
+        sourceScore_id.insert({sum_source_i, source_id});
+        id_sourceScore.insert({source_id, sum_source_i});
+        pickedSource_tmp.insert(source_id);
+    }
+#else
     for(auto &source2mid: sourceMid){
         int source_id = source2mid.first;
         double sum_source_i = score_source[source_id];
@@ -393,6 +408,7 @@ GARResult GAR_topK(int& numSource, int& numMiddle,
         id_sourceScore.insert({source_id,sum_source_i});
         pickedSource_tmp.insert(source_id);
     }
+#endif
 
     double sum_weight = 0.0;
     for(auto &iter: sourceMid) sum_weight += score_source[iter.first];
@@ -404,63 +420,95 @@ GARResult GAR_topK(int& numSource, int& numMiddle,
     int denominator = (int)sourceMid.size() + (int)midSource.size();
     double max_numerator = sum_weight;
     double maxScore = (denominator? (double)max_numerator/denominator : 0.0);
-    maxSet = nodeSet;
     double newScore = maxScore;
 
-    // Top-K 容器
-    vector<double> topScores;
-    vector<unordered_set<int>> topSources, topMiddles;
-    topScores.reserve(K); topSources.reserve(K); topMiddles.reserve(K);
-
-    // 初始化：把起始状态作为候选
-    try_push_topK(K, maxScore, pickedSource_tmp, nodeSet, topScores, topSources, topMiddles);
-    pickedSource_best = pickedSource_tmp;
+    const unordered_set<int> initialSources=pickedSource_tmp, initialMiddles=nodeSet;
+    vector<int> removedSources, removedMiddles;
+    removedSources.reserve(initialSources.size());
+    removedMiddles.reserve(initialMiddles.size());
+    vector<SlpCheckpoint> candidates;
+    SlpCheckpoint best{maxScore,0,0};
+    try_push_checkpoint(K,best,candidates);
 
     double max_denominator = denominator;
 
+    if (SlpProfile::enabled) {
+        SlpProfile::total[SlpProfile::gar_init]=SlpProfile::total[SlpProfile::gar_init].load()+std::chrono::duration<double>(SlpProfile::Clock::now()-profile_init_start).count();
+        ++SlpProfile::calls[SlpProfile::gar_init];
+        SlpProfile::active=SlpProfile::peel;
+    }
     while(!sourceScore_id.empty()){
+        SlpProfile::Scope profile_iteration(SlpProfile::peel);
         unordered_map<int, double> node_affected;
         unordered_set <int> node_erased;
 
         double min_source_score = sourceScore_id.begin()->first;
         int min_source_node = sourceScore_id.begin()->second;
 
+        {
+        SlpProfile::Scope profile_remove(SlpProfile::remove_node);
         for (auto &xx: sourceMid[min_source_node]){
-            nodeSet.erase(xx);
+            if (nodeSet.erase(xx)) removedMiddles.push_back(xx);
         }
 
         sourceScore_id.erase(sourceScore_id.begin());
-        pickedSource_tmp.erase(min_source_node);
+        if (pickedSource_tmp.erase(min_source_node)) removedSources.push_back(min_source_node);
+        }
 
+        {
+        SlpProfile::Scope profile_update(SlpProfile::adjacency_update);
         update_mp(midSource, sourceMid, score_source, score_mid,
                   min_source_node, sum_weight, denominator,
                   node_affected, node_erased);
+        }
 
+        {
+        SlpProfile::Scope profile_scores(SlpProfile::score_update);
         update_score_mp(sourceScore_id, id_sourceScore, node_affected, node_erased);
+        }
 
         newScore = (denominator? (double)sum_weight/denominator : 0.0);
 
         // 无论是否超过全局 max，都尝试放入 Top-K
-        try_push_topK(K, newScore, pickedSource_tmp, nodeSet, topScores, topSources, topMiddles);
+        const SlpCheckpoint current{newScore,removedSources.size(),removedMiddles.size()};
+        try_push_checkpoint(K,current,candidates);
 
         // 维护“最佳”（与原逻辑兼容）
         if(newScore > maxScore){
-            maxSet = nodeSet;
+            SlpProfile::Scope profile_best(SlpProfile::best_copy);
             max_numerator= sum_weight;
             max_denominator = denominator;
             maxScore = newScore;
-            pickedSource_best = pickedSource_tmp;
-            MaxScore_id = sourceScore_id;
+            best = current;
         }
+        if (SlpProfile::enabled) { ++SlpProfile::iterations;
+            SlpProfile::sources=sourceScore_id.size(); SlpProfile::middles=nodeSet.size(); }
     }
 
     GARResult res;
     res.bestScore = maxScore;
-    res.bestSources = pickedSource_best;
-    res.bestMiddles = maxSet;
-    res.topScores = topScores;
-    res.topSources = topSources;
-    res.topMiddles = topMiddles;
+    // Materialize only the final K candidates and the strict-best checkpoint.
+    // Copy the original hash set then erase, retaining its bucket structure and
+    // iteration behavior rather than reinserting survivors in a different order.
+    SlpProfile::Scope profile_materialize(SlpProfile::materialize);
+    auto restore = [](const unordered_set<int>& initial, const vector<int>& removed, size_t end) {
+        unordered_set<int> result=initial;
+        for(size_t i=0;i<end;++i) result.erase(removed[i]);
+        return result;
+    };
+    res.bestSources=restore(initialSources,removedSources,best.sourcesRemoved);
+    res.bestMiddles=restore(initialMiddles,removedMiddles,best.middlesRemoved);
+    res.topSources.resize(candidates.size());
+    res.topMiddles.resize(candidates.size());
+    res.topScores.resize(candidates.size());
+#ifdef SLP_PARALLEL
+    #pragma omp parallel for schedule(static) if(initialSources.size()+initialMiddles.size()>=4096)
+#endif
+    for(int j=0;j<(int)candidates.size();++j) {
+        res.topScores[j]=candidates[j].score;
+        res.topSources[j]=restore(initialSources,removedSources,candidates[j].sourcesRemoved);
+        res.topMiddles[j]=restore(initialMiddles,removedMiddles,candidates[j].middlesRemoved);
+    }
     return res;
 }
 
@@ -473,6 +521,7 @@ static bool build_subgraph_from_candidate(
         unordered_map<int, unordered_set<int>>& out_left2right_i,
         unordered_map<int, unordered_set<int>>& out_right2left_i)
 {
+    SlpProfile::Scope profile_subgraph(SlpProfile::subgraph);
     out_left2right_i.clear();
     out_right2left_i.clear();
 
@@ -511,6 +560,7 @@ static bool build_subgraph_from_candidate(
 
 
 int main(int argc, char* argv[]) {
+    SlpProfile::Reporter profile_reporter;
     cmdline::parser parser;
     parser.add<string>("filePath", 'i', "the path to input file", false, "input.txt");
     parser.add<string>("outPut", 'o', "the path to output file", false, "output.txt");
@@ -523,6 +573,8 @@ int main(int argc, char* argv[]) {
     int topK = parser.get<int>("topK");
 
 //    string filename = "/media/ling/ORICO/HNSN/ACM_MHNSN/ACM.txt";
+    NdrsBench::mark("build_start");
+    if (SlpProfile::enabled) SlpProfile::active=SlpProfile::input;
     ifstream infile(filename);
     if (!infile.is_open()) {
         cerr << "Error opening file: " << filename << endl;
@@ -596,14 +648,20 @@ int main(int argc, char* argv[]) {
     unordered_map<int,unordered_set<int>>edges_right2left_i_plus_1;
 
 
+    NdrsBench::mark("build_end");
+    NdrsBench::mark("query_start");
     auto GAR_start = std::chrono::high_resolution_clock::now();
 
 
     for (int i = 0; i < nrLayers-1; ++i) {
+        if (SlpProfile::enabled) { SlpProfile::layer=i; SlpProfile::active=SlpProfile::layer_copy; }
         if (i == 0) {
             // === 第一层：直接用全图跑 GAR_topK ===
+            {
+            SlpProfile::Scope profile_layer_copy(SlpProfile::layer_copy);
             edges_left2right_i = edges_left2right[i];
             edges_right2left_i = edges_right2left[i];
+            }
 
 
             int leftLayerSize = edges_right2left_i.size();
@@ -712,19 +770,34 @@ int main(int argc, char* argv[]) {
     }
 
     int L = (int)solution_set.size();
+    if (SlpProfile::enabled) SlpProfile::active=SlpProfile::reachability;
 
 // 前向可达
-    vector<unordered_set<int>> fwd(L);
+    vector<unordered_set<int>> fwd(L), bwd(L);
+#ifdef SLP_PARALLEL
+    #pragma omp parallel sections num_threads(2) if(omp_get_max_threads() > 1 && totalNodes >= 4096)
+#endif
+    {
+#ifdef SLP_PARALLEL
+    #pragma omp section
+#endif
+    {
     for (int s : solution_set[0]) {
         if (!fwd[0].count(s))
             dfs_forward_iter(0, s, edges_left2right, solution_set, fwd);
     }
+    }
 
 // 后向可达
-    vector<unordered_set<int>> bwd(L);
+#ifdef SLP_PARALLEL
+    #pragma omp section
+#endif
+    {
     for (int t : solution_set[L-1]) {
         if (!bwd[L-1].count(t))
             dfs_backward_iter(L-1, t, edges_right2left, solution_set, bwd);
+    }
+    }
     }
 
 // 取交集得到最终可达子图
@@ -735,6 +808,8 @@ int main(int argc, char* argv[]) {
     
 
     auto GAR_end = std::chrono::high_resolution_clock::now();
+    NdrsBench::mark("query_end");
+    if (SlpProfile::enabled) SlpProfile::active=SlpProfile::output;
 
 
     double score_DRS_NDRS = 0;
